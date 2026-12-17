@@ -12,9 +12,11 @@ namespace MovieAPI.Modules
         {
             //Repository
             builder.RegisterType<UserRepository>().As<IUserRepository>();
+            builder.RegisterType<CategoryRepository>().As<ICategoryRepository>();
 
             //Service
             builder.RegisterType<UserService>().As<IUserService>();
+            builder.RegisterType<CategoryService>().As<ICategoryService>();
         }
     }
 }
