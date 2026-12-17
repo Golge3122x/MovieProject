@@ -6,10 +6,4 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
-  <ItemGroup>
-    <Folder Include="DTOs\" />
-    <Folder Include="IRepository\" />
-    <Folder Include="IService\" />
-  </ItemGroup>
-
 </Project>
