@@ -5,7 +5,8 @@ function createNightExpress(canvas) {
     const screen = canvas.getContext("2d");
     screen.scale(2, 2);
     let ctx = screen;
-    const duration = 16;
+    const countdownSeconds = 3;
+    const duration = countdownSeconds + 16;
     const ink = "#0a1124";
     const gold = "#ffc470";
     const tau = 2 * Math.PI;
@@ -47,9 +48,9 @@ function createNightExpress(canvas) {
     }
 
     // Dağları, köyü ve kıyıyı her karede yeniden çizmeden ayrı hızlarda kaydır.
-    function layer(draw) {
+    function layer(draw, width = 750) {
         const image = document.createElement("canvas");
-        image.width = 1500;
+        image.width = width * 2;
         image.height = 480;
         ctx = image.getContext("2d");
         ctx.scale(2, 2);
@@ -280,7 +281,52 @@ function createNightExpress(canvas) {
     const peaks = layer(mountains);
     const village = layer(lakeside);
 
-    function draw(t) {
+    function countdown(time) {
+        ctx.save();
+        ctx.translate(240, 120);
+        const paper = ctx.createRadialGradient(0, 0, 35, 0, 0, 270);
+        paper.addColorStop(0, "#f9edcd");
+        paper.addColorStop(.7, "#debf8a");
+        paper.addColorStop(1, "#8d6747");
+        rect(-240, -120, 480, 240, paper);
+
+        // Her saniyede bir tur atan klasik geri sayım dilimi.
+        const start = -tau / 4;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, 270, start, start + time % 1 * tau);
+        ctx.fillStyle = "#49342755";
+        ctx.fill();
+        rect(-240, -1, 480, 2, "#36292085");
+        rect(-1, -120, 2, 240, "#36292085");
+        ctx.strokeStyle = "#fff6dd";
+        ctx.lineWidth = 3;
+        for (const radius of [86, 99]) {
+            ctx.beginPath();
+            ctx.arc(0, 0, radius, 0, tau);
+            ctx.stroke();
+        }
+        ctx.save();
+        for (let i = 0; i < 24; i++) {
+            rect(-1, -109, 2, i % 6 ? 4 : 9, "#422f2688");
+            ctx.rotate(tau / 24);
+        }
+        ctx.restore();
+        ctx.font = "bold 156px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#281f1b";
+        ctx.fillText(countdownSeconds - Math.floor(time), 0, 55);
+
+        const frame = Math.floor(time * 24);
+        for (let i = 0; i < 80; i++) {
+            const seed = frame * 80 + i;
+            disc(noise(seed) * 480 - 240, noise(seed + 17) * 240 - 120,
+                .35 + noise(seed + 41), i % 2 ? "#fff6d94d" : "#4232202b");
+        }
+        ctx.restore();
+    }
+
+    function journey(t) {
         const shot = t < 5.8 ? 0 : t < 10.4 ? 1 : 2;
         const close = shot === 1;
         const size = close ? 2.28 : .79;
@@ -327,6 +373,21 @@ function createNightExpress(canvas) {
         if (t > 13.2) {
             rect(0, 0, 480, 240, "rgba(6,11,28," + fade((t - 13.2) * .7) * .63 + ")");
             caption("Son", 240, 141, 73, t - 13.2);
+        }
+    }
+
+    let opening;
+    function draw(time) {
+        const t = time - countdownSeconds;
+        if (t >= 0) return journey(t);
+        countdown(time);
+        // Son rakamdan açılış planına sararken de aynı geçişi göster.
+        if (t > -.45) {
+            opening ??= layer(() => journey(0), 480);
+            ctx.save();
+            ctx.globalAlpha = .5 + .5 * Math.cos(Math.PI * t / .45);
+            ctx.drawImage(opening, 0, 0, 480, 240);
+            ctx.restore();
         }
     }
 

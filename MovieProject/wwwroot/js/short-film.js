@@ -19,6 +19,7 @@
     let frame;
     let position = 0;
     let playing = false;
+    let resumeOnEnter = false;
     let drag = null;
     let didDrag = false;
     const dragHint = hint.textContent;
@@ -41,7 +42,6 @@
         film ??= createNightExpress(canvas);
         position = Math.max(0, Math.min(film.duration, seconds));
         film.draw(position);
-        canvas.hidden = false;
         button.classList.add("showing");
         for (const wheel of wheels) wheel.style.rotate = position * 210 + "deg";
         button.style.setProperty("--elapsed", position / film.duration);
@@ -60,7 +60,7 @@
             const seconds = (now - start) / 1000;
             if (seconds >= film.duration) {
                 seek(film.duration);
-                setPlaying(false);
+                fadeOut();
                 return;
             }
             const tick = Math.floor(seconds * 24);
@@ -73,21 +73,30 @@
         frame = requestAnimationFrame(advance);
     }
 
-    function reset() {
-        if (drag) endDrag(false);
-        position = 0;
+    function fadeOut() {
+        resumeOnEnter = playing;
         setPlaying(false);
-        canvas.hidden = true;
         button.classList.remove("showing");
-        for (const wheel of wheels) wheel.style.removeProperty("rotate");
         sounds?.stop("projector");
     }
 
+    function reset() {
+        if (drag) endDrag(false);
+        position = 0;
+        fadeOut();
+        for (const wheel of wheels) wheel.style.removeProperty("rotate");
+    }
+
     footer.addEventListener("pointerenter", event => {
-        if (event.pointerType === "mouse" && !motion.matches && !playing && !drag) play(0);
+        if (event.pointerType !== "mouse" || motion.matches || playing || drag) return;
+        // Solma bitmeden geri dönülürse görüntüyü başa atlatma.
+        if (Number(getComputedStyle(canvas).opacity) > 0 && position < film?.duration) {
+            if (resumeOnEnter) play();
+            else seek(position);
+        } else play(0);
     });
     footer.addEventListener("pointerleave", event => {
-        if (event.pointerType === "mouse" && !drag && !motion.matches) reset();
+        if (event.pointerType === "mouse" && !drag && !motion.matches) fadeOut();
     });
     button.addEventListener("click", event => {
         if (event.detail && didDrag) return;
