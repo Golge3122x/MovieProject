@@ -102,11 +102,11 @@ namespace Repository
         #endregion
 
         #region ..: USER SAVE :..
-        public async Task<ResultDTO> UserSAVE(int activeUserId, int userID, string userName, string firstName, string lastName, string email, string password)
+        public async Task<ResultDTO> UserSAVE(int activeUserId, int userID, string userName, string firstName, string lastName, string email, string? password, bool? roleID = null)
         {
             using (var con = new SqlConnection(_connectionString))
             {
-                var parameters = new
+                var parameters = new DynamicParameters(new
                 {
                     ActiveUserID = activeUserId,
                     UserID = userID,
@@ -115,7 +115,8 @@ namespace Repository
                     LastName = lastName,
                     Email = email,
                     Password = password
-                };
+                });
+                if (roleID.HasValue) parameters.Add("RoleID", roleID.Value);
                 return await con.QueryFirstAsync<ResultDTO>(SP_USER_SAVE, parameters, commandType: System.Data.CommandType.StoredProcedure);
             }
         }

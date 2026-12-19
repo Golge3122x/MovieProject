@@ -11,6 +11,12 @@ namespace MovieAPI.Controllers
     {
         IUserService _userService = userService;
 
+        private async Task<bool> IsActiveAdmin()
+        {
+            // Oturum açıldıktan sonra yöneticinin rolü değişmiş olabilir.
+            return ActiveRoleID && (await _userService.UserSELECT(ActiveUserID)).RoleID;
+        }
+
         #region ..: USER LIST :..
         [Authorize]
         [HttpGet]
@@ -18,6 +24,7 @@ namespace MovieAPI.Controllers
         {
             try
             {
+                if (!await IsActiveAdmin()) return Forbid();
                 var result = await _userService.UserLIST();
                 return Ok(result);
             }
@@ -35,6 +42,7 @@ namespace MovieAPI.Controllers
         {
             try
             {
+                if (userID != ActiveUserID && !await IsActiveAdmin()) return Forbid();
                 var result = await _userService.UserSELECT(userID);
                 return Ok(result);
             }
@@ -52,8 +60,33 @@ namespace MovieAPI.Controllers
         {
             try
             {
-                var result = await _userService.UserSAVE(ActiveUserID, userSave.UserID, userSave.UserName, userSave.FirstName, userSave.LastName, userSave.Email, userSave.Password);
+                var isRegistration = userSave.UserID == -1;
+                if (isRegistration)
+                {
+                    if (userSave.RoleID.HasValue) return Forbid();
+                    if (string.IsNullOrWhiteSpace(userSave.Password))
+                        return BadRequest(new { errorMessage = "Kayıt için şifre gerekiyor." });
+                }
+                else
+                {
+                    if (User.Identity?.IsAuthenticated != true || ActiveUserID <= 0) return Unauthorized();
+                    if ((userSave.UserID != ActiveUserID || userSave.RoleID.HasValue) && !await IsActiveAdmin())
+                        return Forbid();
+                    if (userSave.Password != null)
+                        return BadRequest(new { errorMessage = "Bu işlemle şifre değiştirilemez." });
+                }
+
+                var result = await _userService.UserSAVE(ActiveUserID, userSave.UserID, userSave.UserName,
+                    userSave.FirstName, userSave.LastName, userSave.Email, userSave.Password, userSave.RoleID);
                 return Ok(result);
+            }
+            catch (Microsoft.Data.SqlClient.SqlException ex) when (ex.Number == 60003)
+            {
+                return Forbid();
+            }
+            catch (Microsoft.Data.SqlClient.SqlException ex) when (ex.Number == 8144 && userSave.RoleID.HasValue)
+            {
+                return BadRequest(new { errorMessage = "Rol değişikliği için spUserSAVE prosedürünün güncellenmesi gerekiyor." });
             }
             catch (Exception ex)
             {
@@ -63,11 +96,15 @@ namespace MovieAPI.Controllers
         #endregion
 
         #region ..: USER DELETE :..
+        [Authorize]
         [HttpDelete]
         public async Task<IActionResult> UserDELETE(int userID)
         {
             try
             {
+                if (!await IsActiveAdmin()) return Forbid();
+                if (userID == ActiveUserID)
+                    return BadRequest(new { errorMessage = "Kendi hesabınızı silemezsiniz." });
                 var result = await _userService.UserDELETE(userID, ActiveUserID);
                 return Ok(result);
             }

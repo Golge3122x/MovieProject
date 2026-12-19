@@ -1,0 +1,54 @@
+<svg class="projector" viewBox="0 0 210 190" aria-hidden="true">
+    <defs>
+        <linearGradient id="projector-case" x2=".3" y2="1">
+            <stop stop-color="#667e88"/><stop offset=".4" stop-color="#324454"/><stop offset="1" stop-color="#121924"/>
+        </linearGradient>
+        <linearGradient id="projector-brass" x1=".1" x2=".72" y2="1">
+            <stop stop-color="#ffedb2"/><stop offset=".32" stop-color="#c38848"/><stop offset=".51" stop-color="#ffdb8a"/>
+            <stop offset=".8" stop-color="#93522e"/><stop offset="1" stop-color="#ffcd79"/>
+        </linearGradient>
+        <linearGradient id="lens-barrel" x2="0" y2="1">
+            <stop stop-color="#141c22"/><stop offset=".22" stop-color="#737d82"/><stop offset=".55" stop-color="#202833"/>
+            <stop offset=".83" stop-color="#080d13"/><stop offset="1" stop-color="#606974"/>
+        </linearGradient>
+        <radialGradient id="lens-light">
+            <stop stop-color="#fff"/><stop offset=".25" stop-color="#ffeeb8" stop-opacity=".9"/>
+            <stop offset="1" stop-color="#ffae4a" stop-opacity="0"/>
+        </radialGradient>
+        <g id="spool-wheel">
+            <circle r="37" fill="#121824" stroke="#6e492e" stroke-width="2"/>
+            <circle r="34" fill="url(#projector-case)" stroke="url(#projector-brass)" stroke-width="3"/>
+            <circle r="31" fill="none" stroke="#edbd77"/>
+            <g fill="#090e17" stroke="url(#projector-brass)" stroke-width="1.6">
+                @for (var i = 0; i < 6; i++)
+                {
+                    <circle transform="rotate(@(i * 60))" cy="-20" r="8.2" />
+                }
+            </g>
+            <circle r="8" fill="url(#projector-brass)"/>
+            <circle r="4" fill="#28313a"/>
+            <path d="M-2 0h4" stroke="#ffdd93" stroke-width="1.5"/>
+        </g>
+    </defs>
+    <ellipse cx="123" cy="178" rx="78" ry="5" fill="#01040a" opacity=".65"/>
+    <path d="M77 141 65 176h20l8-35m46 0 9 35h20l-12-35" fill="url(#projector-case)" stroke="#ad7545" stroke-width="2"/>
+    <path d="M65 176h20m64 0h20" stroke="#080c11" stroke-linecap="round" stroke-width="7"/>
+    <path d="M46 42v64h138q18-1 15-29l-2-33" stroke="#644026" stroke-width="5" fill="none"/>
+    <path d="M46 42v64h138q18-1 15-29l-2-33" stroke="#ffd78d" stroke-dasharray="3 3" stroke-width="1.8" fill="none"/>
+    <path d="m81 44 36 63 43-63" stroke="#bf915c" stroke-width="10" fill="none"/>
+    <rect x="58" y="81" width="125" height="71" rx="12" fill="#131b25" stroke="#624025" stroke-width="2"/>
+    <rect x="52" y="78" width="122" height="71" rx="10" fill="url(#projector-case)" stroke="url(#projector-brass)" stroke-width="2.5"/>
+    <rect x="58" y="84" width="110" height="59" rx="6" fill="none" stroke="#86929a" opacity=".6"/>
+    <path d="M142 95v22m6-22v22m6-22v22" stroke="#0b121c" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M85 133h46" stroke="#e0ad69" stroke-width="2" stroke-dasharray="2 3"/>
+    <circle cx="149" cy="132" r="4" fill="var(--accent)" stroke="#162430" stroke-width="2"/>
+    <circle cx="107" cy="109" r="18" fill="#13232b" stroke="url(#projector-brass)" stroke-width="2"/>
+    <path class="start-mark" d="m103 100 13 9-13 9Z" fill="var(--accent)"/>
+    <path class="pause-mark" d="M102 101v16m10-16v16" stroke="#ffcc88" stroke-width="5"/>
+    <g transform="translate(81 41)"><use class="wheel" href="#spool-wheel"/></g>
+    <g transform="translate(160 41)"><use class="wheel" href="#spool-wheel"/></g>
+    <path d="M59 90H43L17 82v56l26-8h16Z" fill="url(#lens-barrel)" stroke="#a66b40" stroke-width="1.5"/>
+    <path d="M49 90v40M42 90v40M23 85v50" stroke="url(#projector-brass)" stroke-width="4"/>
+    <ellipse cx="15" cy="110" rx="8" ry="28" fill="#fffbd0" stroke="#d58f41" stroke-width="4"/>
+    <circle class="lens-glow" cx="13" cy="110" r="58" fill="url(#lens-light)"/>
+</svg>

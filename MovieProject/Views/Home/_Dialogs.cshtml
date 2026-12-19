@@ -1,0 +1,82 @@
+<dialog id="auth" aria-labelledby="auth-title">
+    <button class="dismiss" aria-label="Kapat" data-close><svg class="icon"><use href="#close"/></svg></button>
+    <h2 id="auth-title"></h2>
+    <form id="user-form">
+        <div class="pair" data-details>
+            <label>Ad<input name="firstName" autocomplete="given-name" maxlength="50" required /></label>
+            <label>Soyad<input name="lastName" autocomplete="family-name" maxlength="50" required /></label>
+        </div>
+        <label data-details>E-posta<input name="email" type="email" autocomplete="email" maxlength="255" required /></label>
+        <label><span id="username-label">Kullanıcı adı</span><input name="userName" autocomplete="username" required maxlength="100" autocapitalize="none" spellcheck="false" /></label>
+        <label>Şifre
+            <span class="password">
+                <input name="password" type="password" autocomplete="current-password" required maxlength="100"/>
+                <button type="button" data-password aria-label="Şifreyi göster"><svg class="icon"><use href="#eye"/></svg></button>
+            </span>
+        </label>
+        <label data-details>Şifre tekrarı
+            <span class="password">
+                <input name="confirmPassword" type="password" autocomplete="new-password" required maxlength="100" aria-describedby="auth-error"/>
+                <button type="button" data-password aria-label="Şifre tekrarını göster"><svg class="icon"><use href="#eye"/></svg></button>
+            </span>
+        </label>
+        <p id="auth-error" class="error" role="alert"></p>
+        <button type="submit" class="primary"></button>
+    </form>
+    <p class="alternate"><span></span> <button class="text-link" data-auth=""></button></p>
+</dialog>
+<dialog id="profile" aria-labelledby="profile-title">
+    <button class="dismiss" aria-label="Kapat" data-close><svg class="icon"><use href="#close"/></svg></button>
+    <div class="profile-heading">
+        <span class="avatar" aria-hidden="true"></span>
+        <div>
+            <h2 id="profile-title">Hesabım</h2>
+            <span class="profile-name"></span>
+        </div>
+    </div>
+    <form id="profile-form">
+        <div class="pair">
+            <label>Ad<input name="firstName" autocomplete="given-name" maxlength="50" required /></label>
+            <label>Soyad<input name="lastName" autocomplete="family-name" maxlength="50" required /></label>
+        </div>
+        <label>Kullanıcı adı<input name="userName" autocomplete="username" required maxlength="100" autocapitalize="none" spellcheck="false" /></label>
+        <label>E-posta<input type="email" name="email" autocomplete="email" maxlength="255" required /></label>
+        <p class="error" role="alert"></p>
+        <div class="actions">
+            <button class="secondary" type="button" data-close>Vazgeç</button>
+            <button class="primary" type="submit">Kaydet</button>
+        </div>
+    </form>
+</dialog>
+<dialog id="category" aria-labelledby="category-title">
+    <button class="dismiss" aria-label="Kapat" data-close><svg class="icon"><use href="#close"/></svg></button>
+    <div class="category-body">
+        <span class="caption">Film kategorisi</span>
+        <h2 id="category-title"></h2>
+        <p class="error" role="alert"></p>
+        <form id="category-form">
+            <label>Kategori adı<input name="categoryName" maxlength="50" required autocomplete="off"/></label>
+            <div class="actions">
+                <button class="secondary" type="button" data-close>Vazgeç</button>
+                <button class="primary" type="submit">Kaydet</button>
+            </div>
+        </form>
+        <div class="actions">
+            <button class="secondary" data-close>Kapat</button>
+            <button class="primary" data-action="edit"><svg class="icon"><use href="#edit"/></svg>Düzenle</button>
+        </div>
+    </div>
+</dialog>
+<dialog id="confirm" aria-labelledby="confirm-title">
+    <button class="dismiss" aria-label="Kapat" data-close><svg class="icon"><use href="#close"/></svg></button>
+    <h2 id="confirm-title"></h2>
+    <p class="question"></p>
+    <form id="confirm-form">
+        <label class="check"><input type="checkbox" name="everywhere"/>Tüm cihazlardan çıkış yap</label>
+        <p class="error" role="alert"></p>
+        <div class="actions">
+            <button type="button" class="secondary" data-close>Vazgeç</button>
+            <button type="submit" class="primary"></button>
+        </div>
+    </form>
+</dialog>

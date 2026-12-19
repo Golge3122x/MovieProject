@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 170" fill="none">
+  <defs>
+    <linearGradient id="edge">
+      <stop stop-color="#6bffdc" stop-opacity="0"/>
+      <stop offset=".23" stop-color="#57eccc"/>
+      <stop offset=".44" stop-color="#adefff"/>
+      <stop offset=".6" stop-color="#8785ff"/>
+      <stop offset=".85" stop-color="#ffc8f1"/>
+      <stop offset="1" stop-color="#b6a1f9"/>
+    </linearGradient>
+    <linearGradient id="film">
+      <stop stop-color="#173e4c" stop-opacity="0"/>
+      <stop offset=".26" stop-color="#246579"/>
+      <stop offset=".42" stop-color="#183553"/>
+      <stop offset=".56" stop-color="#26224c"/>
+      <stop offset=".8" stop-color="#794481"/>
+      <stop offset="1" stop-color="#271d49"/>
+    </linearGradient>
+    <linearGradient id="exposure" x2="1" y2=".17">
+      <stop stop-color="#66e2de" stop-opacity="0"/>
+      <stop offset=".24" stop-color="#34dcce" stop-opacity=".6"/>
+      <stop offset=".35" stop-color="#78ebff" stop-opacity=".85"/>
+      <stop offset=".54" stop-color="#3462af" stop-opacity=".4"/>
+      <stop offset=".68" stop-color="#907aec" stop-opacity=".6"/>
+      <stop offset=".82" stop-color="#ff92da" stop-opacity=".83"/>
+      <stop offset="1" stop-color="#965ade" stop-opacity=".24"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#fff"/>
+      <stop offset=".13" stop-color="#ffdcff" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#fbbcff" stop-opacity="0"/>
+    </radialGradient>
+    <path id="strip" d="M-30 178C142 189 183 12 358 42S613 147 830-106L864 73C622 299 524 158 350 129S140 237-30 213Z"/>
+    <clipPath id="frames">
+      <path d="M-30 185C142 196 183 29 356 59S609 174 836-74L858 40C620 270 524 138 352 112S140 229-30 206Z"/>
+    </clipPath>
+  </defs>
+  <g opacity=".13" stroke="url(#edge)">
+    <path d="M81-17C323 42 395 268 818 71" stroke-width="46"/>
+    <path d="M81-17C323 42 395 268 818 71" stroke-dasharray="52 4" stroke-width="30"/>
+  </g>
+  <use href="#strip" fill="url(#film)" stroke="url(#edge)" stroke-width="1.4"/>
+  <g clip-path="url(#frames)">
+    <use href="#strip" fill="url(#exposure)"/>
+    <path d="M157 77l27 87m38-120 19 96m63-118 3 111m102-111-13 127m130-101-28 142m128-140 19 160M724-13l44 144"
+          stroke="#141837" stroke-opacity=".69" stroke-width="6"/>
+  </g>
+  <g stroke="url(#edge)" stroke-width="5.5" stroke-dasharray="7 6">
+    <path d="M-30 181C142 192 183 20 357 50S611 160 833-91"/>
+    <path d="M-30 210C140 233 178 93 351 121S621 285 861 57"/>
+  </g>
+  <ellipse cx="311" cy="38" rx="110" ry="26" fill="url(#glow)" opacity=".55"/>
+  <ellipse cx="672" cy="43" rx="116" ry="42" transform="rotate(-27 672 43)" fill="url(#glow)" opacity=".38"/>
+  <g fill="#dcf9ff" opacity=".6">
+    <circle cx="116" cy="51" r="1.6"/><circle cx="144" cy="83" r="1"/><circle cx="243" cy="17" r="1.3"/>
+    <circle cx="291" cy="148" r="2"/><circle cx="438" cy="37" r="1.4"/><circle cx="465" cy="24" r="1"/>
+    <circle cx="544" cy="43" r="2"/><circle cx="578" cy="27" r="1"/><circle cx="751" cy="155" r="1.6"/>
+  </g>
+</svg>

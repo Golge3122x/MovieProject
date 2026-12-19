@@ -1,0 +1,79 @@
+@{
+    ViewData["Title"] = "404 · Sayfa bulunamadı";
+    ViewData["HideFooter"] = true;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/not-found.css" asp-append-version="true" />
+}
+
+<main class="missing" data-backdrop="city">
+    <div class="wrap missing-bar">
+        <partial name="_Brand" model="@(Url.Content("~/"))" />
+        <partial name="_SoundControl" model="@(new[] { "reel", "sprocket", "projector", "brake" })" />
+        <button type="button" class="film-playback" aria-controls="film-strip" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#play"/></svg>
+            <span>Şeridi oynat</span>
+        </button>
+    </div>
+    <div class="missing-content">
+        <section id="film-strip" aria-label="Film şeridi" aria-roledescription="Slayt gösterisi">
+            <div class="film-track" aria-hidden="true">
+                <img src="~/images/screen-sm.webp" alt="Sinema salonu" data-frame="screen" draggable="false" />
+                <img src="~/images/city-sm.webp" alt="Yağmurlu şehir" data-frame="city" draggable="false" fetchpriority="high" />
+                <img src="~/images/summit-sm.webp" alt="Dağlar" data-frame="summit" draggable="false" />
+            </div>
+            <div class="viewfinder">
+                <svg class="frame-number" viewBox="0 0 468 156">
+                    <defs>
+                        <path id="four" fill-rule="evenodd" d="M80 4h39v91h18v30h-18v27H82v-27H2V97Zm2 43L42 95h40Z"/>
+                        <mask id="reel-cutouts">
+                            <circle cx="78" cy="78" r="76" fill="white"/>
+                            <g fill="black">
+                                <circle cx="78" cy="34" r="20"/>
+                                <circle cx="120" cy="64.4" r="20"/>
+                                <circle cx="104" cy="113.6" r="20"/>
+                                <circle cx="52" cy="113.6" r="20"/>
+                                <circle cx="36" cy="64.4" r="20"/>
+                                <circle cx="78" cy="78" r="9"/>
+                            </g>
+                        </mask>
+                    </defs>
+                    <use href="#four" aria-hidden="true"/>
+                    <g transform="translate(156 0)">
+                        <g class="film-reel" role="button" tabindex="0" aria-label="Makarayı çevir ve sonraki kareye geç">
+                            <title>Makarayı çevir</title>
+                            <circle cx="78" cy="78" r="76" fill="currentColor" mask="url(#reel-cutouts)"/>
+                            <g fill="none" stroke="#071a22" opacity=".48">
+                                <circle cx="78" cy="78" r="70" stroke-width="2"/>
+                                <circle cx="78" cy="78" r="16" stroke-width="3"/>
+                            </g>
+                        </g>
+                    </g>
+                    <use href="#four" x="329" aria-hidden="true"/>
+                </svg>
+            </div>
+            <span class="frame-status" aria-live="polite"></span>
+            <div class="film-controls" hidden>
+                <button type="button" aria-label="Önceki kare" aria-keyshortcuts="ArrowLeft" data-direction="-1">
+                    <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
+                </button>
+                <button type="button" aria-label="Sonraki kare" aria-keyshortcuts="ArrowRight" data-direction="1">
+                    <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
+                </button>
+            </div>
+        </section>
+        <div class="wrap missing-message">
+            <h1><span>404 · </span>Bu sahne <em>kayıp.</em></h1>
+            <p>Aradığın sayfa taşınmış veya kaldırılmış olabilir.</p>
+            <div class="missing-actions">
+                <a class="primary" href="~/"><svg class="icon" aria-hidden="true"><use href="#right"/></svg>Ana sayfaya dön</a>
+                <a class="secondary" href="~/#ara"><svg class="icon" aria-hidden="true"><use href="#search"/></svg>Film ara</a>
+            </div>
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+    <script src="~/js/not-found.js" asp-append-version="true" defer></script>
+}

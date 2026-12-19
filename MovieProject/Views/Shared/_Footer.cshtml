@@ -1,0 +1,41 @@
+@{
+    var home = ViewContext.RouteData.Values["action"] as string == "Index" ? "" : Url.Content("~/");
+}
+<footer class="cinema-footer">
+    <div class="wrap">
+        <div class="footer-main">
+            <div class="footer-intro">
+                <a class="brand" href="@(home)#anasayfa" aria-label="MovieProject ana sayfa">
+                    <span class="brand-mark" aria-hidden="true"></span>MovieProject
+                </a>
+                <div class="footer-links" role="navigation" aria-label="Alt menü">
+                    <a href="@(home)#anasayfa">Ana Sayfa</a>
+                    <a href="@(home)#filmler">Filmler</a>
+                    <a href="@(home)#kategoriler">Kategoriler</a>
+                </div>
+            </div>
+            <button type="button" class="short-film" aria-label="Gece Ekspresi’ni başlat" aria-describedby="short-description">
+                <span class="beam" aria-hidden="true"></span>
+                <span class="projection" aria-hidden="true">
+                    <span class="finale">İyi seyirler!</span>
+                    <span class="film-title">Gece Ekspresi</span>
+                    <canvas width="960" height="480" hidden></canvas>
+                </span>
+                <partial name="_Projector" />
+            </button>
+            <span id="short-description" hidden>Ay ışığında bir buharlı tren, dağların arasındaki köprüyü geçip havai fişeklerle aydınlanan kasabaya ulaşıyor.</span>
+        </div>
+        <div class="footer-bar">
+            <div class="credits">
+                <button type="button" class="film-reel" aria-label="Filmi başa sar" aria-describedby="reel-help">
+                    <svg viewBox="-40 -40 80 80" aria-hidden="true"><use class="wheel" href="#spool-wheel"/></svg>
+                    <span class="reel-hint" aria-hidden="true">Sürükleyerek sar · Tıklayıp başa dön</span>
+                </button>
+                <span id="reel-help" hidden>İleri veya geri sarmak için makarayı yatay sürükle ya da sağ ve sol ok tuşlarını kullan.</span>
+                <span>© @DateTime.Now.Year MovieProject</span>
+            </div>
+            <partial name="_SoundButton" />
+            <button type="button" data-action="top">Başa dön <svg class="icon" aria-hidden="true"><use href="#up"/></svg></button>
+        </div>
+    </div>
+</footer>

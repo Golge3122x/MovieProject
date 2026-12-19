@@ -1,0 +1,48 @@
+<div class="studio" aria-hidden="true">
+    <svg class="symbols" width="0" height="0">
+        <defs>
+            <linearGradient id="enamel" x2="0" y2="1">
+                <stop stop-color="#131e2d"/><stop offset=".18" stop-color="#8096a3"/>
+                <stop offset=".38" stop-color="#384f60"/><stop offset=".83" stop-color="#101924"/>
+                <stop offset="1" stop-color="#36424e"/>
+            </linearGradient>
+            <linearGradient id="reflector" x2=".1" y2="1">
+                <stop stop-color="#a4643a"/><stop offset=".22" stop-color="#ffedbb"/>
+                <stop offset=".55" stop-color="#d0924f"/><stop offset=".85" stop-color="#74412a"/>
+                <stop offset="1" stop-color="#ffc079"/>
+            </linearGradient>
+            <symbol id="tripod" viewBox="-50 0 100 80">
+                <ellipse cy="72" rx="46" ry="4" fill="#01050a" opacity=".8"/>
+                <path d="M0 28V69M-2 26-29 71M2 26 29 71" stroke="#111820" stroke-width="8"/>
+                <path d="M0 28V69M-2 26-29 71M2 26 29 71" stroke="url(#reflector)" stroke-width="4.5"/>
+                <path d="M-30 71h4m52 0h4M0 15v15" stroke="#53616b" stroke-width="7" stroke-linecap="round"/>
+                <path d="M-16 51 0 44 16 51" fill="none" stroke="#726451" stroke-width="2"/>
+                <rect x="-10" y="25" width="20" height="8" rx="3" fill="url(#enamel)" stroke="#bd864d"/>
+            </symbol>
+            <symbol id="studio-lamp" viewBox="-50 -36 100 72">
+                <path d="M-28-20C-53-18-53 18-28 20Z" fill="url(#enamel)" stroke="#7a8890"/>
+                <path d="M-18-21v-9h21v9" fill="none" stroke="#ba895b" stroke-width="4"/>
+                <rect x="-32" y="-23" width="55" height="46" rx="6" fill="url(#enamel)" stroke="#111826" stroke-width="2"/>
+                <path d="M-28-23h5v46h-5zM10-23h5v46h-5z" fill="url(#reflector)"/>
+                <path d="M-18-12V9m5-21V9m5-21v6" stroke="#091220" stroke-width="3" stroke-linecap="round"/>
+                <path d="M18-24 32-29v58L18 24Z" fill="url(#enamel)" stroke="#c98856" stroke-width="1.5"/>
+                <ellipse cx="32" rx="12" ry="29" fill="#131c26" stroke="url(#reflector)" stroke-width="4"/>
+                <ellipse cx="33" rx="9" ry="24" fill="currentColor"/>
+                <ellipse cx="33" rx="5" ry="17" fill="none" stroke="#fff" opacity=".44" stroke-width="2"/>
+                <circle r="9" fill="#0d151f" stroke="#73858b" stroke-width="1.5"/>
+                <circle r="6" fill="url(#reflector)"/>
+                <path d="M-3 0h6" stroke="#433126" stroke-width="2"/>
+            </symbol>
+        </defs>
+    </svg>
+    @foreach (var side in new[] { "left", "right" })
+    {
+        <div class="rig @side">
+            <svg class="tripod"><use href="#tripod"/></svg>
+            <div class="spot-head">
+                <span class="spot-beam"></span>
+                <svg><use href="#studio-lamp"/></svg>
+            </div>
+        </div>
+    }
+</div>

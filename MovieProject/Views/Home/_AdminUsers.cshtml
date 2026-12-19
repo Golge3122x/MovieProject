@@ -1,0 +1,122 @@
+<section id="users-panel" aria-labelledby="users-title" hidden>
+    <div class="panel-tools">
+        <label class="search">
+            <svg class="icon" aria-hidden="true"><use href="#search"/></svg>
+            <input type="search" id="user-filter" aria-label="Ad, kullanıcı adı veya e-posta ara" aria-keyshortcuts="/"
+                   placeholder="Ad, kullanıcı adı, e-posta" autocomplete="off"/>
+            <kbd aria-hidden="true">/</kbd>
+        </label>
+        <fieldset id="role-filter" aria-label="Kullanıcı rolü">
+            <label><input type="radio" name="role" value="" checked />Tümü <span></span></label>
+            <label><input type="radio" name="role" value="admin" />Yönetici <span></span></label>
+            <label><input type="radio" name="role" value="member" />Üye <span></span></label>
+        </fieldset>
+        <label class="panel-sort">
+            <svg class="icon" aria-hidden="true"><use href="#sort"/></svg>
+            <select id="user-sort" aria-label="Kullanıcı sıralaması">
+                <option value="new">En yeni kayıt</option>
+                <option value="old">En eski kayıt</option>
+                <option value="asc">Ad (A–Z)</option>
+                <option value="desc">Ad (Z–A)</option>
+            </select>
+            <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
+        </label>
+        <button class="secondary" id="users-refresh" type="button" title="Listeyi yenile" aria-label="Listeyi yenile">
+            <svg class="icon" aria-hidden="true"><use href="#refresh"/></svg><span>Listeyi yenile</span>
+        </button>
+    </div>
+    <div id="user-list" aria-busy="false">
+        <table aria-labelledby="users-title" hidden>
+            <thead>
+                <tr>
+                    <th scope="col">Kullanıcı</th>
+                    <th scope="col">E-posta</th>
+                    <th scope="col">Rol</th>
+                    <th scope="col">Kayıt tarihi</th>
+                    <th scope="col">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+        <div id="user-state" class="empty" role="status"></div>
+    </div>
+    <template id="user-row">
+        <tr>
+            <th scope="row">
+                <button class="user-identity" data-user-action="details">
+                    <span class="avatar" aria-hidden="true"></span>
+                    <span>
+                        <strong class="full-name"></strong>
+                        <span class="handle"></span>
+                    </span>
+                </button>
+            </th>
+            <td><span class="user-email"></span></td>
+            <td><span class="user-role"></span></td>
+            <td class="joined"></td>
+            <td>
+                <div class="user-actions">
+                    <button data-user-action="details"><svg class="icon" aria-hidden="true"><use href="#eye"/></svg>Detay</button>
+                    <button data-user-action="edit"><svg class="icon" aria-hidden="true"><use href="#edit"/></svg>Düzenle</button>
+                    <button data-user-action="delete"><svg class="icon" aria-hidden="true"><use href="#trash"/></svg>Sil</button>
+                </div>
+            </td>
+        </tr>
+    </template>
+    <dialog id="user-info" aria-labelledby="user-info-title">
+        <button class="dismiss" aria-label="Kapat" data-close><svg class="icon"><use href="#close"/></svg></button>
+        <h2 id="user-info-title">Kullanıcı detayları</h2>
+        <p class="user-load-state" role="status"></p>
+        <div class="user-data" hidden>
+            <div class="profile-heading">
+                <span class="avatar" aria-hidden="true"></span>
+                <div>
+                    <strong class="full-name"></strong>
+                    <span class="handle"></span>
+                </div>
+            </div>
+            <dl>
+                <div><dt>Kullanıcı ID</dt><dd class="user-id"></dd></div>
+                <div><dt>E-posta</dt><dd class="user-email"></dd></div>
+                <div><dt>Rol</dt><dd><span class="user-role"></span></dd></div>
+                <div><dt>Kayıt tarihi</dt><dd class="joined"></dd></div>
+            </dl>
+            <div class="actions">
+                <button class="primary" data-user-action="edit"><svg class="icon" aria-hidden="true"><use href="#edit"/></svg>Düzenle</button>
+                <button class="danger" data-user-action="delete">Kullanıcıyı Sil</button>
+            </div>
+        </div>
+        <form id="admin-user-form" hidden autocomplete="off">
+            <div class="pair">
+                <label>Ad<input name="firstName" maxlength="50" required /></label>
+                <label>Soyad<input name="lastName" maxlength="50" required /></label>
+            </div>
+            <label>Kullanıcı adı<input name="userName" maxlength="100" autocapitalize="none" spellcheck="false" required /></label>
+            <label>E-posta<input name="email" type="email" maxlength="255" required /></label>
+            <label>Rol
+                <select name="roleID" aria-describedby="role-note">
+                    <option value="member">Üye</option>
+                    <option value="admin">Yönetici</option>
+                </select>
+            </label>
+            <p id="role-note" role="status" hidden></p>
+            <p class="error" role="alert"></p>
+            <div class="actions">
+                <button type="button" class="secondary" data-close>Vazgeç</button>
+                <button type="submit" class="primary">Kaydet</button>
+            </div>
+        </form>
+    </dialog>
+    <dialog id="user-delete" aria-labelledby="user-delete-title" aria-describedby="user-delete-question">
+        <button class="dismiss" aria-label="Kapat" data-close><svg class="icon"><use href="#close"/></svg></button>
+        <h2 id="user-delete-title">Kullanıcıyı sil</h2>
+        <p class="question" id="user-delete-question"></p>
+        <form>
+            <p class="error" role="alert"></p>
+            <div class="actions">
+                <button type="button" class="secondary" data-close autofocus>Vazgeç</button>
+                <button type="submit" class="danger">Kullanıcıyı Sil</button>
+            </div>
+        </form>
+    </dialog>
+</section>
