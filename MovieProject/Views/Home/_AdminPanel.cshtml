@@ -1,12 +1,12 @@
 <section id="admin" class="wrap panel" aria-labelledby="panel-title" hidden>
     <div class="panel-banner">
         <div class="panel-heading">
-            <a href="#anasayfa" class="back" aria-label="Ana sayfaya dön" title="Ana sayfaya dön">
+            <a href="#anasayfa" class="back">
                 <svg class="icon" aria-hidden="true"><use href="#right"/></svg>
             </a>
             <h1 id="panel-title">Admin <em>Paneli</em></h1>
         </div>
-        <div class="panel-links" role="navigation" aria-label="Yönetim menüsü">
+        <div class="panel-links" role="navigation">
             <a href="#yonetim" id="category-admin-title">
                 <svg class="icon" aria-hidden="true"><use href="#tag"/></svg>Kategoriler
                 <span id="category-count" role="status"></span>
@@ -21,27 +21,27 @@
         <div class="panel-tools">
             <label class="search">
                 <svg class="icon" aria-hidden="true"><use href="#search"/></svg>
-                <input type="search" id="category-filter" aria-label="Kategori ara" aria-keyshortcuts="/"
+                <input type="search" id="category-filter" aria-keyshortcuts="/"
                        placeholder="Kategori ara" maxlength="50" autocomplete="off" />
                 <kbd aria-hidden="true">/</kbd>
             </label>
             <label class="panel-sort">
                 <svg class="icon" aria-hidden="true"><use href="#sort"/></svg>
-                <select id="category-sort" aria-label="Kategori sıralaması">
+                <select id="category-sort">
                     <option value="asc">A–Z</option>
                     <option value="desc">Z–A</option>
                 </select>
                 <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
             </label>
-            <div class="view-switch" role="group" aria-label="Kategori görünümü">
-                <button type="button" aria-label="Kart görünümü" title="Kart görünümü" aria-pressed="true" data-view="grid">
+            <div class="view-switch" role="group">
+                <button type="button" aria-pressed="true" data-view="grid">
                     <svg class="icon" aria-hidden="true"><use href="#grid"/></svg>
                 </button>
-                <button type="button" aria-label="Liste görünümü" title="Liste görünümü" aria-pressed="false" data-view="list">
+                <button type="button" aria-pressed="false" data-view="list">
                     <svg class="icon" aria-hidden="true"><use href="#list"/></svg>
                 </button>
             </div>
-            <button class="primary" type="button" data-action="new" aria-label="Kategori Ekle">
+            <button class="primary" type="button" data-action="new">
                 <svg class="icon" aria-hidden="true"><use href="#add"/></svg>
                 <span><span>Kategori </span>Ekle</span>
             </button>

@@ -2,18 +2,18 @@
     <div class="panel-tools">
         <label class="search">
             <svg class="icon" aria-hidden="true"><use href="#search"/></svg>
-            <input type="search" id="user-filter" aria-label="Ad, kullanıcı adı veya e-posta ara" aria-keyshortcuts="/"
+            <input type="search" id="user-filter" aria-keyshortcuts="/"
                    placeholder="Ad, kullanıcı adı, e-posta" autocomplete="off"/>
             <kbd aria-hidden="true">/</kbd>
         </label>
-        <fieldset id="role-filter" aria-label="Kullanıcı rolü">
+        <fieldset id="role-filter">
             <label><input type="radio" name="role" value="" checked />Tümü <span></span></label>
             <label><input type="radio" name="role" value="admin" />Yönetici <span></span></label>
             <label><input type="radio" name="role" value="member" />Üye <span></span></label>
         </fieldset>
         <label class="panel-sort">
             <svg class="icon" aria-hidden="true"><use href="#sort"/></svg>
-            <select id="user-sort" aria-label="Kullanıcı sıralaması">
+            <select id="user-sort">
                 <option value="new">En yeni kayıt</option>
                 <option value="old">En eski kayıt</option>
                 <option value="asc">Ad (A–Z)</option>
@@ -21,7 +21,7 @@
             </select>
             <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
         </label>
-        <button class="secondary" id="users-refresh" type="button" title="Listeyi yenile" aria-label="Listeyi yenile">
+        <button class="secondary" id="users-refresh" type="button">
             <svg class="icon" aria-hidden="true"><use href="#refresh"/></svg><span>Listeyi yenile</span>
         </button>
     </div>
@@ -64,7 +64,7 @@
         </tr>
     </template>
     <dialog id="user-info" aria-labelledby="user-info-title">
-        <button class="dismiss" aria-label="Kapat" data-close><svg class="icon"><use href="#close"/></svg></button>
+        <button class="dismiss" data-close><svg class="icon"><use href="#close"/></svg></button>
         <h2 id="user-info-title">Kullanıcı detayları</h2>
         <p class="user-load-state" role="status"></p>
         <div class="user-data" hidden>
@@ -108,7 +108,7 @@
         </form>
     </dialog>
     <dialog id="user-delete" aria-labelledby="user-delete-title" aria-describedby="user-delete-question">
-        <button class="dismiss" aria-label="Kapat" data-close><svg class="icon"><use href="#close"/></svg></button>
+        <button class="dismiss" data-close><svg class="icon"><use href="#close"/></svg></button>
         <h2 id="user-delete-title">Kullanıcıyı sil</h2>
         <p class="question" id="user-delete-question"></p>
         <form>

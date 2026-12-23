@@ -227,23 +227,6 @@
     font: bold 19px/22px sans-serif;
     box-shadow: 0 2px 8px #0009;
 }
-.reel-hint {
-    position: absolute;
-    bottom: calc(100% + 6px);
-    left: 0;
-    width: max-content;
-    pointer-events: none;
-    padding: 6px 11px;
-    border-radius: 7px;
-    background: #0c121c;
-    border: 1px solid #f4cb8866;
-    color: #ffe3a8;
-    font-size: .75rem;
-    font-variant-numeric: tabular-nums;
-    opacity: 0;
-    transition: opacity .15s;
-}
-.film-reel:is(:hover,:focus-visible) .reel-hint, .winding .reel-hint { opacity: 1; }
 .wheel { transform-box: fill-box; transform-origin: center; }
 .footer-bar .sound-toggle { width: 36px; height: 36px; border-radius: 9px; }
 .footer-bar .sound-toggle:hover { border-color: var(--accent); }
@@ -369,7 +352,6 @@
     .short-film { width: min(100%, 540px); aspect-ratio: 3; }
     .projection { width: 66.66%; }
     .beam { inset-block: 4%; }
-    .reel-hint { bottom: calc(100% + 1px); }
     .movie-empty { padding-inline: 12%; }
     .rig { --fixture: clamp(42px, 14cqw, 46cqh); }
 }

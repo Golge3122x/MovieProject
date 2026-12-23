@@ -35,11 +35,6 @@ function createUserPanel() {
         container.querySelector(".avatar").textContent = name.split(/\s+/).slice(0, 2)
             .map(part => part[0]).join("").toLocaleUpperCase("tr");
         container.querySelector(".user-email").textContent = user.email;
-        if (container.tagName === "TR") {
-            for (const text of container.querySelectorAll(".full-name, .handle, .user-email")) {
-                text.title = text.textContent;
-            }
-        }
         container.querySelector(".joined").textContent = user.createDate && !isNaN(date) ? dateFormat.format(date) : "—";
         const role = container.querySelector(".user-role");
         role.textContent = user.roleID ? "Yönetici" : "Üye";
@@ -47,8 +42,6 @@ function createUserPanel() {
         container.querySelector('[data-user-action="delete"]').hidden = self;
         for (const button of container.querySelectorAll("[data-user-action]")) {
             button.dataset.id = user.userID;
-            const action = { delete: "hesabını sil", edit: "bilgilerini düzenle", details: "detaylarını görüntüle" }[button.dataset.userAction];
-            button.setAttribute("aria-label", user.userName + " " + action);
         }
     }
 

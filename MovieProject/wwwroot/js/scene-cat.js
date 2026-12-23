@@ -4,11 +4,6 @@ function initSceneCat(hero, picker, motion) {
     const actor = hero.querySelector(".scene-cat");
     const pupils = actor.querySelector(".traveller-gaze");
     const burner = actor.querySelector(".burner");
-    const hints = {
-        city: "Tabelanın ışıklarını değiştir",
-        summit: "Balonu yükselt",
-        screen: "Kedinin gözlüğünü tak veya çıkar"
-    };
     let scene;
     let x = 0, y = 0;
     let vx = 0, vy = 0;
@@ -33,8 +28,6 @@ function initSceneCat(hero, picker, motion) {
         actor.style.transform = "";
         pupils.style.translate = "";
         actor.classList.remove("calling");
-        actor.title = hints[scene];
-        actor.setAttribute("aria-label", actor.title);
         if (!motion.matches) actor.animate([{opacity: 0}, {opacity: 1}], { duration: 470 });
     }
 

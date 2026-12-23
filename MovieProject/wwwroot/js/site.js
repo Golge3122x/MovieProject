@@ -175,9 +175,7 @@ function onSubmit(form, action) {
 
 function setPasswordVisible(button, visible) {
     const input = button.parentElement.querySelector("input");
-    const label = input.name === "password" ? "Şifreyi" : "Şifre tekrarını";
     input.type = visible ? "text" : "password";
-    button.setAttribute("aria-label", label + (visible ? " gizle" : " göster"));
     button.querySelector("use").setAttribute("href", visible ? "#eye-off" : "#eye");
 }
 
@@ -307,7 +305,7 @@ function updateSelection() {
     selectedList.hidden = !count;
     selectedList.replaceChildren();
     for (const [id, item] of activeCategories) {
-        const chip = actionButton("filter", item.categoryName + " filtresini kaldır", "close", id);
+        const chip = actionButton("filter", "close", id);
         chip.prepend(item.categoryName);
         selectedList.append(chip);
     }
@@ -398,12 +396,10 @@ function pickCategories() {
     renderCategories();
 }
 
-function actionButton(action, title, symbol, id) {
+function actionButton(action, symbol, id) {
     const button = document.createElement("button");
     button.dataset.action = action;
     button.dataset.id = id;
-    button.title = title;
-    button.setAttribute("aria-label", title);
     if (symbol) button.append(icon(symbol));
     return button;
 }

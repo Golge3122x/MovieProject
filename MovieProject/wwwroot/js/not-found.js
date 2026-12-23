@@ -51,15 +51,12 @@
         <path d="M9 17h6m-5 4h4M9 14C9 12 5.5 11 5.5 7.5a6.5 6.5 0 0 1 13 0C18.5 11 15 12 15 14Z"/>
         <path d="M12 14V9m-2-2 2 2 2-2"/>
     </svg><span>Salon ışıkları</span>`;
-    lights.setAttribute("aria-label", "Salon ışıkları");
     lights.setAttribute("aria-pressed", "false");
-    lights.title = "Işıkları aç";
     playback.before(lights);
     lights.addEventListener("click", () => {
         const on = page.classList.toggle("lit");
         cinemaSound.play("switch");
         lights.setAttribute("aria-pressed", String(on));
-        lights.title = on ? "Işıkları kapat" : "Işıkları aç";
         drawRoom();
     });
 
@@ -67,8 +64,6 @@
     const cat = document.createElement("button");
     cat.className = "cinema-cat";
     cat.type = "button";
-    cat.title = "Kedinin koltuğunu değiştir";
-    cat.setAttribute("aria-label", cat.title);
     cat.innerHTML = `<svg viewBox="0 0 100 95" aria-hidden="true">
         <defs>
             <radialGradient id="fur" cx=".24" cy=".12" r=".86">
@@ -335,8 +330,6 @@
     track.prepend(track.lastElementChild.cloneNode());
     track.append(first.cloneNode());
     status.textContent = track.children[2].alt;
-    playback.title = "Şeridi oynat";
-    playback.setAttribute("aria-label", playback.title);
     controls.hidden = playback.hidden = false;
 
     function schedule() {
@@ -378,9 +371,7 @@
         cinemaSound.stop(playing ? "brake" : "projector");
         cinemaSound.play(playing ? "projector" : "brake");
         status.setAttribute("aria-live", playing ? "off" : "polite");
-        playback.title = playing ? "Duraklat" : "Şeridi oynat";
-        playback.setAttribute("aria-label", playback.title);
-        playback.querySelector("span").textContent = playback.title;
+        playback.querySelector("span").textContent = playing ? "Duraklat" : "Şeridi oynat";
         playback.querySelector("use").setAttribute("href", playing ? "#pause" : "#play");
         schedule();
     }

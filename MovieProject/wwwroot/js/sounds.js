@@ -24,7 +24,6 @@ const cinemaSound = (() => {
     function setSound(enabled) {
         for (const button of soundButtons) {
             button.setAttribute("aria-pressed", String(enabled));
-            button.title = enabled ? "Sesi kapat" : "Sesi aç";
         }
         if (!enabled) stopSounds();
     }

@@ -31,8 +31,6 @@ function initCarousel() {
 
     function setPaused(paused) {
         picker.classList.toggle("paused", paused);
-        playback.title = paused ? "Otomatik geçişi başlat" : "Otomatik geçişi duraklat";
-        playback.setAttribute("aria-label", playback.title);
         playback.querySelector("use").setAttribute("href", paused ? "#play" : "#pause");
     }
 
@@ -52,8 +50,6 @@ function initCarousel() {
             setPaused(false);
         }
         hero.classList.toggle("expanded", expanded);
-        expand.title = expanded ? "Sahneyi küçült" : "Sahneyi büyüt";
-        expand.setAttribute("aria-label", expand.title);
         expand.focus({ preventScroll: true });
     }
 

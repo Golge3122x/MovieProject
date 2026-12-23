@@ -13,10 +13,17 @@ namespace MovieAPI.Modules
             //Repository
             builder.RegisterType<UserRepository>().As<IUserRepository>();
             builder.RegisterType<CategoryRepository>().As<ICategoryRepository>();
+            builder.RegisterType<MovieRepository>().As<IMovieRepository>();
+            builder.RegisterType<CommentRepository>().As<ICommentRepository>();
+            builder.RegisterType<MovieCategoryRepository>().As<IMovieCategoryRepository>();
+
 
             //Service
             builder.RegisterType<UserService>().As<IUserService>();
             builder.RegisterType<CategoryService>().As<ICategoryService>();
+            builder.RegisterType<MovieService>().As<IMovieService>();
+            builder.RegisterType<CommentService>().As<ICommentService>();
+            builder.RegisterType<MovieCategoryService>().As<IMovieCategoryService>();
         }
     }
 }

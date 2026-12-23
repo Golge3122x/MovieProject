@@ -59,7 +59,6 @@
     lights.addEventListener("click", () => {
         const off = stage.classList.toggle("dim");
         lights.setAttribute("aria-pressed", String(!off));
-        lights.title = off ? "Salon ışıklarını aç" : "Salon ışıklarını kapat";
         cinemaSound.play("switch");
     });
 })();

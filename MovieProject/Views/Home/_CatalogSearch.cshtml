@@ -2,14 +2,14 @@
 <div class="lookup">
     <form role="search" class="search-field" autocomplete="off">
         <svg class="icon" aria-hidden="true"><use href="#search"/></svg>
-        <input type="search" aria-label="Film veya kategori ara" placeholder="Film veya kategori ara…" maxlength="120" aria-controls="@Model-results" />
+        <input type="search" placeholder="Film veya kategori ara…" maxlength="120" aria-controls="@Model-results" />
         @if (Model == "global")
         {
-            <button class="close-search" type="button" data-close aria-label="Aramayı kapat"><svg class="icon"><use href="#close"/></svg></button>
+            <button class="close-search" type="button" data-close><svg class="icon"><use href="#close"/></svg></button>
         }
         else
         {
-            <button type="submit" aria-label="Ara"><svg class="icon"><use href="#right"/></svg></button>
+            <button type="submit"><svg class="icon"><use href="#right"/></svg></button>
         }
     </form>
     <div class="search-results" id="@Model-results" hidden>

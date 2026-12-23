@@ -10,11 +10,11 @@ function createCategoryPanel() {
     function row({ categoryID: id, categoryName: name }) {
         const item = document.createElement("div");
         item.className = "admin-row";
-        const button = actionButton("select", name + " kategorisini görüntüle", null, id);
+        const button = actionButton("select", null, id);
         button.className = "category";
         button.textContent = name;
-        const edit = actionButton("edit", name + " kategorisini düzenle", "edit", id);
-        const remove = actionButton("delete", name + " kategorisini sil", "trash", id);
+        const edit = actionButton("edit", "edit", id);
+        const remove = actionButton("delete", "trash", id);
         edit.append("Düzenle");
         remove.append("Sil");
         item.append(button, edit, remove);

@@ -14,7 +14,7 @@ namespace MovieAPI.Controllers
         #region ..: CATEGORY LIST :..
         [HttpGet]
         [AllowAnonymous]
-        public async Task<IActionResult> CategoryLIST()
+        public async Task<IActionResult> CategoryList()
         {
             try
             {
@@ -32,7 +32,7 @@ namespace MovieAPI.Controllers
         #region ..: CATEGORY SELECT :..
         [HttpGet]
         [AllowAnonymous]
-        public async Task<IActionResult> CategorySELECT(int categoryID)
+        public async Task<IActionResult> CategorySelect(int categoryID)
         {
             try
             {
@@ -49,7 +49,7 @@ namespace MovieAPI.Controllers
         #region ..: CATEGORY SAVE :..
         [HttpPost]
         [Authorize]
-        public async Task<IActionResult> CategorySAVE([FromBody] CategorySaveModel categorySave)
+        public async Task<IActionResult> CategorySave([FromBody] CategorySaveModel categorySave)
         {
             try
             {
@@ -66,7 +66,7 @@ namespace MovieAPI.Controllers
         #region ..: CATEGORY DELETE :..
         [HttpDelete]
         [Authorize]
-        public async Task<IActionResult> CategoryDELETE(int categoryID)
+        public async Task<IActionResult> CategoryDelete(int categoryID)
         {
             try
             {

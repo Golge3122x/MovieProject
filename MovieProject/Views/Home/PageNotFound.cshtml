@@ -17,7 +17,7 @@
         </button>
     </div>
     <div class="missing-content">
-        <section id="film-strip" aria-label="Film şeridi" aria-roledescription="Slayt gösterisi">
+        <section id="film-strip" aria-roledescription="Slayt gösterisi">
             <div class="film-track" aria-hidden="true">
                 <img src="~/images/screen-sm.webp" alt="Sinema salonu" data-frame="screen" draggable="false" />
                 <img src="~/images/city-sm.webp" alt="Yağmurlu şehir" data-frame="city" draggable="false" fetchpriority="high" />
@@ -41,8 +41,7 @@
                     </defs>
                     <use href="#four" aria-hidden="true"/>
                     <g transform="translate(156 0)">
-                        <g class="film-reel" role="button" tabindex="0" aria-label="Makarayı çevir ve sonraki kareye geç">
-                            <title>Makarayı çevir</title>
+                        <g class="film-reel" role="button" tabindex="0">
                             <circle cx="78" cy="78" r="76" fill="currentColor" mask="url(#reel-cutouts)"/>
                             <g fill="none" stroke="#071a22" opacity=".48">
                                 <circle cx="78" cy="78" r="70" stroke-width="2"/>
@@ -55,10 +54,10 @@
             </div>
             <span class="frame-status" aria-live="polite"></span>
             <div class="film-controls" hidden>
-                <button type="button" aria-label="Önceki kare" aria-keyshortcuts="ArrowLeft" data-direction="-1">
+                <button type="button" aria-keyshortcuts="ArrowLeft" data-direction="-1">
                     <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
                 </button>
-                <button type="button" aria-label="Sonraki kare" aria-keyshortcuts="ArrowRight" data-direction="1">
+                <button type="button" aria-keyshortcuts="ArrowRight" data-direction="1">
                     <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
                 </button>
             </div>

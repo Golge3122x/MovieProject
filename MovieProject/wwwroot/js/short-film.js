@@ -3,7 +3,6 @@
 (() => {
     const footer = document.querySelector(".cinema-footer");
     const reel = footer.querySelector(".film-reel");
-    const hint = reel.querySelector(".reel-hint");
     const wheels = footer.querySelectorAll(".wheel");
     const button = footer.querySelector(".short-film");
     const canvas = button.querySelector("canvas");
@@ -22,7 +21,6 @@
     let resumeOnEnter = false;
     let drag = null;
     let didDrag = false;
-    const dragHint = hint.textContent;
 
     footer.querySelector("[data-action=top]").addEventListener("click", () => {
         const home = document.querySelector("#home");
@@ -34,8 +32,6 @@
         cancelAnimationFrame(frame);
         playing = value;
         button.classList.toggle("playing", value);
-        const action = playing ? "duraklat" : position > 0 && position < film?.duration ? "sürdür" : "başlat";
-        button.setAttribute("aria-label", "Gece Ekspresi’ni " + action);
     }
 
     function seek(seconds) {
@@ -45,10 +41,6 @@
         button.classList.add("showing");
         for (const wheel of wheels) wheel.style.rotate = position * 210 + "deg";
         button.style.setProperty("--elapsed", position / film.duration);
-        if (didDrag && drag) {
-            const seconds = position.toFixed(1).padStart(4, "0").replace(".", ",");
-            hint.textContent = "00:" + seconds + " / 00:" + film.duration;
-        }
     }
 
     function play(from = position) {
@@ -201,7 +193,6 @@
         drag = null;
         if (!didDrag) return;
         footer.classList.remove("winding");
-        hint.textContent = dragHint;
         sounds?.stop("sprocket");
         if (resume && position < film.duration) play();
         else setPlaying(false);
