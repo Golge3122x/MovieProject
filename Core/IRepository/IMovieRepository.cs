@@ -11,7 +11,8 @@ namespace Core.IRepository
     {
         Task<IEnumerable<MovieListDTO>> MovieLIST();
         Task<MovieDTO> MovieSELECT(int movieID);
-        Task<ResultDTO> MovieSAVE(int movieID, string movieName, string description, string photoPath, decimal movieIMDBPoint, int activeUserID);
+        Task<bool> IsPosterInUse(string photoPath);
+        Task<ResultDTO> MovieSAVE(int movieID, string movieName, string description, string photoPath, decimal movieIMDBPoint, int activeUserID, int[]? categoryIDs = null);
         Task<ResultDTO> MovieDELETE(int movieID, int activeUserID);
        
     }

@@ -366,15 +366,22 @@ h2 {
 .movies { margin-block: 10px 42px; scroll-margin-top: 26px; }
 
 .movie-grid {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 32px 20px;
+    --columns: 6;
+    --column-gap: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 32px var(--column-gap);
     list-style: none;
     padding: 0;
     margin: 0;
 }
 .movie-grid:has(.movie-card:not([hidden])) + .movie-empty { display: none; }
-.movie-card { overflow-wrap: anywhere; }
+.movie-card {
+    width: calc((100% + var(--column-gap)) / var(--columns) - var(--column-gap));
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
 .movie-card:focus { outline: 2px solid var(--accent); border-radius: 14px; outline-offset: 6px; }
 .poster {
     position: relative;
@@ -1018,10 +1025,10 @@ dialog input[aria-invalid=true]:not([type=checkbox]) { border-color: #ea7969; }
 }
 
 @media (max-width: 1250px) {
-    .movie-grid { grid-template-columns: repeat(5,minmax(0,1fr)); }
+    .movie-grid { --columns: 5; }
 }
 @media (min-width: 1700px) {
-    .movie-grid { grid-template-columns: repeat(7, minmax(0,1fr)); }
+    .movie-grid { --columns: 7; }
 }
 @media (max-width: 1100px) {
     :root { --bar-height: 73px; }
@@ -1034,7 +1041,7 @@ dialog input[aria-invalid=true]:not([type=checkbox]) { border-color: #ea7969; }
     .hero-inner { min-height: 455px; padding-block: 125px 78px; }
     .hero h1 { font-size: 6.55vw; }
 
-    .movie-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+    .movie-grid { --columns: 4; }
 }
 @media (max-width: 970px) {
     .bar { gap: 24px; }
@@ -1056,7 +1063,7 @@ dialog input[aria-invalid=true]:not([type=checkbox]) { border-color: #ea7969; }
 
     .backdrops img { width: 100%; }
 
-    .movie-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 26px 16px; }
+    .movie-grid { --columns: 3; --column-gap: 16px; row-gap: 26px; }
     .category { padding-inline: 14px; }
     .search { width: 200px; }
 }
@@ -1106,7 +1113,7 @@ dialog input[aria-invalid=true]:not([type=checkbox]) { border-color: #ea7969; }
     .category { min-height: 40px; padding: 8px 12px; font-size: .86rem; border-radius: 8px; gap: 8px; }
     .category .icon { width: 15px; height: 15px; }
     .movies { margin-block: 8px 38px; }
-    .movie-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 22px 14px; }
+    .movie-grid { --columns: 2; --column-gap: 14px; row-gap: 22px; }
     .movie-empty { min-height: 155px; font-size: .88rem; }
     .panel { padding-block: 17px 44px; }
     dialog, .category-body { padding: 32px 23px 26px; }

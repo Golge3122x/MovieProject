@@ -1,0 +1,83 @@
+<section id="movies-panel" aria-labelledby="movies-admin-title" hidden>
+    <div class="panel-tools">
+        <label class="search">
+            <svg class="icon" aria-hidden="true"><use href="#search"/></svg>
+            <input type="search" id="movie-filter" aria-keyshortcuts="/" placeholder="Film veya kategori ara" autocomplete="off" />
+            <kbd aria-hidden="true">/</kbd>
+        </label>
+        <label class="panel-sort">
+            <svg class="icon" aria-hidden="true"><use href="#sort"/></svg>
+            <select id="movie-sort">
+                <option value="latest">Son eklenen</option>
+                <option value="name">A–Z</option>
+                <option value="score">IMDb puanı</option>
+            </select>
+            <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
+        </label>
+        <button class="primary" type="button" id="new-movie">
+            <svg class="icon" aria-hidden="true"><use href="#add"/></svg>Film Ekle
+        </button>
+    </div>
+    <div id="admin-movies"></div>
+    <div id="admin-movie-pages" class="page-buttons" role="group" aria-labelledby="movies-admin-title" hidden></div>
+    <template id="admin-movie-row">
+        <div class="film-row">
+            <a class="row-heading">
+                <span class="poster"></span>
+                <span class="row-title"><strong></strong><span></span></span>
+            </a>
+            <span class="row-score"></span>
+            <time></time>
+            <div class="row-actions">
+                <button type="button" class="secondary movie-edit"><svg class="icon"><use href="#edit"/></svg>Düzenle</button>
+                <button type="button" class="secondary movie-delete"><svg class="icon"><use href="#trash"/></svg>Sil</button>
+            </div>
+        </div>
+    </template>
+    <dialog id="movie-editor" aria-labelledby="movie-editor-title">
+        <button type="button" class="dismiss" data-close><svg class="icon"><use href="#close"/></svg></button>
+        <h2 id="movie-editor-title"></h2>
+        <form id="movie-form">
+            <div class="poster-tools">
+                <div class="poster"></div>
+                <div class="poster-controls">
+                    <input id="poster-file" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+                    <button type="button" class="secondary" id="choose-poster">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3M6 9l6-6 6 6M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></svg>
+                        <span>Kapak fotoğrafı seç</span>
+                    </button>
+                    <small id="poster-note" role="status">JPG, PNG veya WebP · En fazla 5 MB</small>
+                    <div>
+                        <button type="button" class="link" id="poster-link" aria-expanded="false" aria-controls="poster-address">Bağlantı kullan</button>
+                        <button type="button" class="link" id="clear-poster" hidden>Kaldır</button>
+                    </div>
+                </div>
+            </div>
+            <div class="editor-fields">
+                <div class="movie-fields">
+                    <label>Film adı<input name="movieName" maxlength="255" required autocomplete="off" /></label>
+                    <label>IMDb puanı<input type="number" name="movieIMDBPoint" min="0" max="10" step="any" placeholder="0 – 10" required /></label>
+                </div>
+                <label id="poster-address" hidden>Kapak fotoğrafı adresi<input name="photoPath" placeholder="https://… veya /images/kapak.jpg" maxlength="1000" autocomplete="off" /></label>
+                <label>Film özeti<textarea name="description" rows="3" placeholder="Filmin konusunu yaz…"></textarea></label>
+                <fieldset>
+                    <legend>Kategoriler <span id="choice-count"></span></legend>
+                    <div class="choice-tools">
+                        <label class="search">
+                            <svg class="icon" aria-hidden="true"><use href="#search"/></svg>
+                            <input type="search" id="choice-search" autocomplete="off" placeholder="Kategori ara" />
+                        </label>
+                        <button type="button" id="chosen-only" aria-pressed="false">Seçilenler <span>0</span></button>
+                    </div>
+                    <div id="movie-choices"></div>
+                    <p id="no-choices" role="status" hidden></p>
+                </fieldset>
+            </div>
+            <p class="error" role="alert"></p>
+            <div class="actions">
+                <button type="button" class="secondary" data-close>Vazgeç</button>
+                <button type="submit" class="primary">Kaydet</button>
+            </div>
+        </form>
+    </dialog>
+</section>

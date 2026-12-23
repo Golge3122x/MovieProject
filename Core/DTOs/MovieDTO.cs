@@ -16,6 +16,6 @@ namespace Core.DTOs
         public int LikeCount { get; set; }
         public int DislikeCount { get; set; }
         public DateTime CreateDate { get; set; }
-        public DateTime ModifyDate { get; set; }
+        public DateTime? ModifyDate { get; set; }
     }
 }

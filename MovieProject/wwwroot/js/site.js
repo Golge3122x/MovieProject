@@ -27,6 +27,9 @@ let pendingDelete;
 let toastTimer;
 const categoryPanel = createCategoryPanel();
 const userPanel = find("#users-panel") ? createUserPanel() : null;
+const catalog = createMovieCatalog();
+const moviePanel = createMoviePanel();
+const filmPage = createFilmPage();
 
 function notify(message) {
     const toast = find("#toast");
@@ -83,6 +86,7 @@ function updateHeader() {
     find("#admin-link").hidden = !session?.admin;
     find(".avatar").textContent = session?.username.slice(0, 1).toLocaleUpperCase("tr") ?? "";
     find(".username").textContent = session?.username ?? "";
+    filmPage.updateSession();
 }
 
 function clearSession() {
@@ -106,35 +110,46 @@ function route() {
         history.replaceState(null, "", hash);
     }
     const users = hash === "#yonetim/kullanicilar" && !!userPanel;
-    if (hash && hash !== "#yonetim" && !users && !document.getElementById(hash.slice(1))) {
+    const films = hash === "#yonetim/filmler";
+    const catalogRoute = /^#filmler(?:\/([1-9]\d*))?$/.exec(hash);
+    if (catalogRoute) catalog.setPage(Number(catalogRoute[1] || 1));
+    const filmID = Number(/^#film\/([1-9]\d*)$/.exec(hash)?.[1]) || 0;
+    const adminRoute = hash === "#yonetim" || users || films;
+    if (hash && !adminRoute && !filmID && !catalogRoute && !document.getElementById(hash.slice(1))) {
         location.replace(find("#home").dataset.missingUrl);
         return;
     }
-    const admin = (hash === "#yonetim" || users) && !!session?.admin;
-    if ((hash === "#yonetim" || users) && !admin) {
+    const admin = adminRoute && !!session?.admin;
+    if (adminRoute && !admin) {
         history.replaceState(null, "", "#anasayfa");
         hash = "#anasayfa";
     }
-    find("#home").hidden = admin;
+    find("#home").hidden = admin || !!filmID;
+    find("#movie-detail").hidden = !filmID;
     find(".cinema-footer").hidden = admin;
     if (!admin) categoryPanel.clear();
     find("#admin").hidden = !admin;
     if (userPanel) {
-        find("#category-panel").hidden = users && admin;
+        find("#category-panel").hidden = (users || films) && admin;
+        find("#movies-panel").hidden = !films || !admin;
+        moviePanel.render();
         userPanel.setVisible(users && admin);
         for (const tab of document.querySelectorAll(".panel-links a")) {
             if (admin && tab.hash === hash) tab.setAttribute("aria-current", "page");
             else tab.removeAttribute("aria-current");
         }
     }
-    const current = admin ? "#yonetim" : (hash === "#filmler" ? hash : "#anasayfa");
+    const current = admin ? "#yonetim" : (catalogRoute || filmID ? "#filmler" : "#anasayfa");
     for (const link of document.querySelectorAll("header nav a, #admin-link")) {
         if (link.hash === current) link.setAttribute("aria-current", "page");
         else link.removeAttribute("aria-current");
     }
-    document.title = (admin && users ? "Kullanıcı yönetimi" : find("header [aria-current]").textContent.trim()) + " · MovieProject";
+    const title = admin && users ? "Kullanıcı yönetimi" : admin && films ? "Film yönetimi" :
+        find("header [aria-current]").textContent.trim();
+    document.title = title + " · MovieProject";
+    filmPage.show(filmID);
     renderCategories();
-    if (hash === "#filmler") find("#filmler").scrollIntoView();
+    if (catalogRoute) find("#filmler").scrollIntoView();
     else window.scrollTo(0, 0);
     if (openFilters) filterDialog.showModal();
     if (openSearch) requestAnimationFrame(() => globalSearch.open());
@@ -317,13 +332,7 @@ function updateSelection() {
         selectedList.append(clear);
     }
 
-    const cards = movieCards();
-    for (const card of cards) {
-        const genres = card.querySelector(".movie-genres").textContent.split(",").map(searchKey);
-        card.hidden = count > 0 && ![...activeCategories.values()].some(c => genres.includes(searchKey(c.categoryName)));
-    }
-    find(".movie-empty p").textContent = !count ? "Henüz film eklenmedi." :
-        (cards.length ? "Bu filtrelerle eşleşen film yok." : "Seçilen kategorilerde henüz film yok.");
+    catalog.filter();
 }
 
 function clearCategories() {
@@ -456,6 +465,7 @@ async function loadCategories() {
     loading = true;
     loadError = "";
     renderCategories();
+    moviePanel.render();
     globalSearch.refresh();
     heroSearch.refresh();
     try {
@@ -474,8 +484,7 @@ async function loadCategories() {
     } finally {
         loading = false;
         renderCategories();
-        globalSearch.refresh();
-        heroSearch.refresh();
+        catalog.render();
     }
 }
 
@@ -635,6 +644,7 @@ document.addEventListener("click", event => {
         case "show-movies": showMovies(); break;
         case "logout": confirmAction(); break;
         case "retry": loadCategories(); break;
+        case "reload-movies": catalog.load(); break;
         case "reset": find("#filter").value = ""; renderCategories(); break;
     }
 });
@@ -660,3 +670,4 @@ setInterval(() => {
 updateHeader();
 route();
 loadCategories();
+catalog.load();

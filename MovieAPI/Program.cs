@@ -20,6 +20,7 @@ builder.Services.AddControllers(options =>
 {
     options.Filters.Add<ActiveUserFilter>();
 });
+builder.Services.AddSingleton<MovieAPI.Services.PosterStorage>();
 
 // CORS configuration
 const string CorsPolicyName = "DefaultCorsPolicy";

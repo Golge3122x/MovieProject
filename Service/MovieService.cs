@@ -24,9 +24,11 @@ namespace Service
         {
             return await _movieRepository.MovieSELECT(movieID);
         }
-        public async Task<ResultDTO> MovieSAVE(int movieID, string movieName, string description, string photoPath, decimal movieIMDBPoint, int activeUserID)
+        public Task<bool> IsPosterInUse(string photoPath) => _movieRepository.IsPosterInUse(photoPath);
+
+        public async Task<ResultDTO> MovieSAVE(int movieID, string movieName, string description, string photoPath, decimal movieIMDBPoint, int activeUserID, int[]? categoryIDs = null)
         {
-            return await _movieRepository.MovieSAVE(movieID, movieName, description, photoPath, movieIMDBPoint, activeUserID);
+            return await _movieRepository.MovieSAVE(movieID, movieName, description, photoPath, movieIMDBPoint, activeUserID, categoryIDs);
         }
         public async Task<ResultDTO> MovieDELETE(int movieID, int activeUserID)
         {

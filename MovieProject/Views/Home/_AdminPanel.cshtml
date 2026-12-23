@@ -11,6 +11,10 @@
                 <svg class="icon" aria-hidden="true"><use href="#tag"/></svg>Kategoriler
                 <span id="category-count" role="status"></span>
             </a>
+            <a href="#yonetim/filmler" id="movies-admin-title">
+                <svg class="icon" aria-hidden="true"><use href="#film"/></svg>Filmler
+                <span id="movie-count" role="status"></span>
+            </a>
             <a href="#yonetim/kullanicilar" id="users-title">
                 <svg class="icon" aria-hidden="true"><use href="#people"/></svg>Kullanıcılar
                 <span id="user-count" role="status"></span>
@@ -47,6 +51,8 @@
             </button>
         </div>
         <div id="admin-categories" class="rows"></div>
+        <div id="category-pages" class="page-buttons" role="group" aria-labelledby="category-admin-title" hidden></div>
     </section>
+    <partial name="_AdminMovies" />
     <partial name="_AdminUsers" />
 </section>

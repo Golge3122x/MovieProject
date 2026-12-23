@@ -97,22 +97,26 @@
                         <span class="slate-arm"></span>
                         <span class="slate-board"><span class="brand-mark" aria-hidden="true"></span></span>
                     </button>
-                    <p>Henüz film eklenmedi.</p>
+                    <p>Filmler yükleniyor…</p>
+                    <button type="button" class="secondary" data-action="reload-movies" hidden>Tekrar dene</button>
                 </div>
             </div>
+            <div id="movie-pages" class="page-buttons" role="group" aria-labelledby="movies-title" hidden></div>
             <template id="movie-card">
                 <li class="movie-card">
-                    <div class="poster">
-                        <svg class="icon" aria-hidden="true"><use href="#film"/></svg>
-                        <img alt="" loading="lazy" />
-                        <span class="movie-score" hidden></span>
-                    </div>
-                    <h3></h3>
-                    <p class="movie-genres"></p>
+                    <a>
+                        <div class="poster">
+                            <span class="movie-score"></span>
+                            <span class="card-explore">İncele<svg class="icon"><use href="#right"/></svg></span>
+                        </div>
+                        <h3></h3>
+                        <p class="movie-genres"></p>
+                    </a>
                 </li>
             </template>
         </section>
     </div>
+    <partial name="_MovieDetail" />
     <partial name="_AdminPanel" />
 </main>
 <dialog id="catalog-search">
@@ -141,10 +145,28 @@
     </div>
 </dialog>
 <partial name="_Dialogs"/>
+<dialog id="remove-item" aria-labelledby="remove-title">
+    <h2 id="remove-title"></h2>
+    <p class="question"></p>
+    <form>
+        <p class="error" role="alert"></p>
+        <div class="actions">
+            <button type="button" class="secondary" data-close>Vazgeç</button>
+            <button type="submit" class="primary">Sil</button>
+        </div>
+    </form>
+</dialog>
 <div role="status" id="toast" hidden></div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/movies.css" asp-append-version="true" />
+}
 
 @section Scripts {
     <script src="~/js/api.js" asp-append-version="true" defer></script>
+    <script src="~/js/movies.js" asp-append-version="true" defer></script>
+    <script src="~/js/movie-detail.js" asp-append-version="true" defer></script>
+    <script src="~/js/admin-movies.js" asp-append-version="true" defer></script>
     <script src="~/js/admin-categories.js" asp-append-version="true" defer></script>
     <script src="~/js/admin-users.js" asp-append-version="true" defer></script>
     <script src="~/js/scene-cat.js" asp-append-version="true" defer></script>

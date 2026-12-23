@@ -17,11 +17,11 @@ namespace MovieAPI.Controllers
         #region ..: COMMENT LIST :..
         [HttpGet]
         [AllowAnonymous]
-        public async Task<IActionResult> CommentList()
+        public async Task<IActionResult> CommentList(int? movieID = null)
         {
             try
             {
-                var result = await _commentService.CommentLIST();
+                var result = await _commentService.CommentLIST(movieID);
                 return Ok200(result);
             }
             catch (Exception ex)

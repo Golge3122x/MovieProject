@@ -24,11 +24,22 @@ namespace Repository
         }
 
         #region ..: COMMENT LIST :..
-        public async Task<IEnumerable<CommentListDTO>> CommentLIST()
+        public async Task<IEnumerable<CommentListDTO>> CommentLIST(int? movieID = null)
         {
             using (var con = new SqlConnection(_connectionString))
             {
-                return await con.QueryAsync<CommentListDTO>(SP_COMMENT_LIST, commandType: CommandType.StoredProcedure);
+                if (movieID == null)
+                    return await con.QueryAsync<CommentListDTO>(SP_COMMENT_LIST, commandType: CommandType.StoredProcedure);
+
+                const string query = """
+                    SELECT c.CommentID, c.UserID, dbo.fnGetUserNameByID(c.UserID) AS UserName,
+                           c.MovieID, dbo.fnGetMovieNameByID(c.MovieID) AS MovieName,
+                           c.CommentTitle, c.Comment, c.CreateDate, c.ModifyDate
+                    FROM dbo.Comments c
+                    WHERE c.MovieID = @MovieID
+                    ORDER BY c.CreateDate DESC, c.CommentID DESC
+                    """;
+                return await con.QueryAsync<CommentListDTO>(query, new { MovieID = movieID });
             }
         }
         #endregion

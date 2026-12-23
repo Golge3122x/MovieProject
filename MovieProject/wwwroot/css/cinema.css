@@ -40,7 +40,7 @@
     .catalog-stage:not(.dim):is(:hover, :focus-within)::after { animation-play-state: running; }
     @keyframes roll-strip { to { background-position-y: calc(var(--strip) * 3); } }
 }
-/* Vizör çizgileri yalnızca etkin afişin köşelerinde görünür. */
+/* Vizör çizgileri yalnızca etkin kapak fotoğrafının köşelerinde görünür. */
 .poster::before {
     content: "";
     position: absolute;

@@ -117,10 +117,6 @@ function searchKey(value) {
     return value.trim().toLocaleLowerCase("tr").replaceAll("ı", "i");
 }
 
-function movieCards() {
-    return [...document.querySelectorAll("#movie-list .movie-card")];
-}
-
 function initCatalogSearch(root) {
     const dialog = root.closest("dialog");
     const input = root.querySelector("input");
@@ -133,14 +129,14 @@ function initCatalogSearch(root) {
         if (dialog?.open) dialog.close();
     }
 
-    function fillGroup(list, items, getTitle, onSelect, emptyText) {
+    function fillGroup(list, items, onSelect, emptyText) {
         list.replaceChildren();
         list.previousElementSibling.querySelector("span").textContent = items.length;
         for (const item of items) {
             const button = document.createElement("button");
             button.type = "button";
-            button.textContent = getTitle(item);
-            button.append(icon("right"));
+            if (list === films) button.append(moviePreview(item));
+            else button.textContent = item.categoryName;
             button.addEventListener("click", () => {
                 close();
                 input.value = "";
@@ -157,18 +153,19 @@ function initCatalogSearch(root) {
 
     function render() {
         const query = searchKey(input.value);
-        const title = card => card.querySelector("h3").textContent;
-        const cards = movieCards();
-        const matches = cards.filter(card => searchKey(title(card)).includes(query));
+        const matches = catalog.movies.filter(movie => searchKey(movie.movieName).includes(query));
         const tags = categories.filter(item => searchKey(item.categoryName).includes(query));
-        fillGroup(films, matches, title, card => {
-            clearCategories();
-            showMovies();
-            card.tabIndex = -1;
-            card.focus({ preventScroll: true });
-            card.scrollIntoView({ block: "center" });
-        }, cards.length ? "Eşleşen film bulunamadı." : "Henüz film eklenmedi.");
-        fillGroup(genres, tags, item => item.categoryName, item => {
+        fillGroup(films, matches, movie => {
+            location.hash = "#film/" + movie.movieID;
+        }, catalog.busy ? "Filmler yükleniyor…" : catalog.error ||
+            (catalog.movies.length ? "Eşleşen film bulunamadı." : "Henüz film eklenmedi."));
+        if (catalog.error) {
+            const retry = document.createElement("button");
+            retry.dataset.action = "reload-movies";
+            retry.textContent = "Tekrar dene";
+            films.append(retry);
+        }
+        fillGroup(genres, tags, item => {
             if (!activeCategories.has(item.categoryID)) toggleCategory(item.categoryID);
             showMovies();
         }, loading ? "Kategoriler yükleniyor…" : loadError ||

@@ -16,9 +16,9 @@ namespace Service
         {
             _commentRepository = commentRepository;
         }
-        public async Task<IEnumerable<CommentListDTO>> CommentLIST()
+        public async Task<IEnumerable<CommentListDTO>> CommentLIST(int? movieID = null)
         {
-            return await _commentRepository.CommentLIST();
+            return await _commentRepository.CommentLIST(movieID);
         }
         public async Task<ResultDTO> CommentSAVE(int commentID, int userID, int movieID, string commentTitle, string comment)
         {

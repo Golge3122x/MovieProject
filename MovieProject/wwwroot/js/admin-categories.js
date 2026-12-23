@@ -5,6 +5,12 @@ function createCategoryPanel() {
     const search = find("#category-filter");
     const sort = find("#category-sort");
     const count = find("#category-count");
+    const pages = find("#category-pages");
+    const pager = createPager(pages, number => {
+        pager.setPage(number);
+        renderCategories();
+        find("#category-panel").scrollIntoView();
+    });
     const views = document.querySelectorAll(".view-switch button");
 
     function row({ categoryID: id, categoryName: name }) {
@@ -27,6 +33,7 @@ function createCategoryPanel() {
         count.textContent = loading || error ? "" : query ? matches.length + " / " + categories.length : categories.length;
         list.setAttribute("aria-busy", String(loading));
         if (loading || error || !matches.length) {
+            pages.hidden = true;
             const state = document.createElement("div");
             state.className = "empty";
             state.setAttribute("role", "status");
@@ -49,17 +56,23 @@ function createCategoryPanel() {
         }
         const direction = sort.value === "desc" ? -1 : 1;
         matches.sort((a, b) => direction * a.categoryName.localeCompare(b.categoryName, "tr"));
-        list.replaceChildren(...matches.map(row));
+        list.replaceChildren(...pager.slice(matches).map(row));
     }
 
     function clear() {
+        pager.setPage(1);
+        pages.hidden = true;
         search.value = "";
         count.textContent = "";
         list.replaceChildren();
     }
 
-    search.addEventListener("input", renderCategories);
-    sort.addEventListener("change", renderCategories);
+    function resetPage() {
+        pager.setPage(1);
+        renderCategories();
+    }
+    search.addEventListener("input", resetPage);
+    sort.addEventListener("change", resetPage);
     for (const button of views) {
         button.addEventListener("click", () => {
             list.classList.toggle("list-view", button.dataset.view === "list");

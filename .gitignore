@@ -361,3 +361,6 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Film kapak fotoğrafları
+/MovieAPI/App_Data/Posters/
