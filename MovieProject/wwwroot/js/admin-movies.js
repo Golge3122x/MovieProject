@@ -19,6 +19,7 @@ function createMoviePanel() {
     const choiceSearch = find("#choice-search");
     const chosenOnly = find("#chosen-only");
     const file = find("#poster-file");
+    const cover = find("#poster-preview");
     const address = find("#poster-address");
     const link = find("#poster-link");
     const clear = find("#clear-poster");
@@ -223,6 +224,25 @@ function createMoviePanel() {
         filterChoices();
     });
     find("#choose-poster").addEventListener("click", () => file.click());
+    cover.addEventListener("click", () => file.click());
+    cover.addEventListener("dragover", event => {
+        if (!event.dataTransfer.types.includes("Files")) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "copy";
+        cover.classList.add("dragging");
+    });
+    cover.addEventListener("dragleave", () => cover.classList.remove("dragging"));
+    cover.addEventListener("drop", event => {
+        event.preventDefault();
+        cover.classList.remove("dragging");
+        if (cover.disabled || !event.dataTransfer.files.length) return;
+        if (event.dataTransfer.files.length !== 1) {
+            showError(dialog, "Kapak fotoğrafı için tek bir görsel bırak.");
+            return;
+        }
+        file.files = event.dataTransfer.files;
+        file.dispatchEvent(new Event("change"));
+    });
     link.addEventListener("click", () => showAddress(address.hidden));
     clear.addEventListener("click", () => {
         releaseFile();

@@ -18,6 +18,9 @@
             <svg class="icon" aria-hidden="true"><use href="#add"/></svg>Film Ekle
         </button>
     </div>
+    <div class="movies-head" aria-hidden="true">
+        <span>Film</span><span>IMDb</span><span>Eklenme tarihi</span><span>İşlemler</span>
+    </div>
     <div id="admin-movies"></div>
     <div id="admin-movie-pages" class="page-buttons" role="group" aria-labelledby="movies-admin-title" hidden></div>
     <template id="admin-movie-row">
@@ -35,11 +38,17 @@
         </div>
     </template>
     <dialog id="movie-editor" aria-labelledby="movie-editor-title">
-        <button type="button" class="dismiss" data-close><svg class="icon"><use href="#close"/></svg></button>
+        <button type="button" class="dismiss" data-close><svg class="icon"><use href="#close"/></svg><span class="visually-hidden">Kapat</span></button>
         <h2 id="movie-editor-title"></h2>
         <form id="movie-form">
             <div class="poster-tools">
-                <div class="poster"></div>
+                <button type="button" class="poster" id="poster-preview" aria-describedby="poster-note">
+                    <span class="visually-hidden">Kapak fotoğrafını seç veya buraya bırak</span>
+                    <span class="empty-cover" aria-hidden="true">
+                        <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m4 18 5-5 3 3 5-6 4 5"/></svg>
+                        <span>Görseli buraya bırak</span>
+                    </span>
+                </button>
                 <div class="poster-controls">
                     <input id="poster-file" type="file" accept="image/jpeg,image/png,image/webp" hidden />
                     <button type="button" class="secondary" id="choose-poster">

@@ -4,17 +4,25 @@
 <header id="top">
     <div class="wrap bar">
         <partial name="_Brand" model="@("#anasayfa")" />
-        <nav>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+            <span class="visually-hidden">Menü</span>
+        </button>
+        <nav id="site-nav">
             <a href="#anasayfa" aria-current="page">Ana Sayfa</a>
             <a href="#filmler">Filmler</a>
+            <partial name="_MotionControl" />
+            <button type="button" data-auth="register" class="menu-register">Kaydol</button>
         </nav>
         <div class="bar-actions">
-            <button class="search-shortcut" data-action="search" aria-keyshortcuts="/" aria-haspopup="dialog" aria-controls="catalog-search"><svg class="icon"><use href="#search"/></svg></button>
-            <a href="#yonetim" id="admin-link" hidden>
+            <button class="search-shortcut" type="button" data-action="search" aria-keyshortcuts="/" aria-haspopup="dialog" aria-controls="catalog-search">
+                <svg class="icon" aria-hidden="true"><use href="#search"/></svg><span>Film veya kategori ara</span><kbd aria-hidden="true">/</kbd>
+            </button>
+            <a href="#yonetim/vitrin" id="admin-link" hidden>
                 <svg class="icon" aria-hidden="true"><use href="#shield"/></svg><span>Admin Paneli</span>
             </a>
             <div class="guest" id="guest">
-                <button class="link" data-auth="login">Giriş Yap</button>
+                <button class="link" data-auth="login">Giriş yap</button>
                 <button class="primary" data-auth="register">Kaydol</button>
             </div>
             <div class="account" id="account" hidden>
@@ -29,55 +37,29 @@
         </div>
     </div>
 </header>
-<main>
+<main class="site-main">
     <div id="home" data-missing-url="@Url.Content("~/404")">
-        <section id="anasayfa" class="hero" data-backdrop="city" aria-labelledby="headline">
-            <div class="backdrops" aria-hidden="true">
-                <img data-scene="city" src="~/images/city.webp" srcset="@Url.Content("~/images/city-sm.webp") 960w, @Url.Content("~/images/city.webp") 2160w" sizes="(max-width: 840px) 100vw, 86vw" alt="" fetchpriority="high" />
-                <img data-scene="summit" src="~/images/summit-sm.webp" data-srcset="@Url.Content("~/images/summit-sm.webp") 960w, @Url.Content("~/images/summit.webp") 2160w" sizes="(max-width: 840px) 100vw, 86vw" alt="" fetchpriority="low" />
-                <img data-scene="screen" src="~/images/screen-sm.webp" data-srcset="@Url.Content("~/images/screen-sm.webp") 960w, @Url.Content("~/images/screen.webp") 2160w" sizes="(max-width: 840px) 100vw, 86vw" alt="" fetchpriority="low" />
-            </div>
-            <canvas class="atmosphere" aria-hidden="true"></canvas>
-            <partial name="_SceneCat" />
-            <div class="wrap hero-inner">
-                <div class="feature">
-                    <h1 id="headline">Bu akşam<br/><em>ne izlesek?</em></h1>
-                    <partial name="_CatalogSearch" model="@("hero")" />
-                </div>
-                <p class="scene-hint"></p>
-                <div class="scene-picker" role="group">
-                    <partial name="_SoundControl" model="@(new[] { "clap", "projector", "brake", "reel", "sprocket" })" />
-                    <button type="button" class="scene-control" data-playback>
-                        <svg class="icon" aria-hidden="true"><use href="#pause"/></svg>
-                    </button>
-                    <button type="button" aria-pressed="true" data-cover="city" data-hint="Tabelayı salla veya ışıklarını değiştir">
-                        <img src="~/images/city-sm.webp" alt="" fetchpriority="low" />
-                    </button>
-                    <button type="button" aria-pressed="false" data-cover="summit" data-hint="Balonu sürükle veya dokunup yükselt">
-                        <img src="~/images/summit-sm.webp" alt="" fetchpriority="low" />
-                    </button>
-                    <button type="button" aria-pressed="false" data-cover="screen" data-hint="Kediye dokun, gözlüklerini takıp çıkarsın">
-                        <img src="~/images/screen-sm.webp" alt="" fetchpriority="low" />
-                    </button>
-                    <button type="button" class="scene-control" data-step="-1">
-                        <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
-                    </button>
-                    <button type="button" class="scene-control" data-step="1">
-                        <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
-                    </button>
-                    <button type="button" class="scene-control" data-expand>
-                        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
-                            <path class="expand" d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/>
-                            <path class="collapse" d="M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5"/>
-                        </svg>
-                    </button>
-                </div>
-            </div>
-        </section>
+        <partial name="_Showcase" />
         <section class="wrap movies" id="filmler" aria-labelledby="movies-title">
             <div class="section-head">
-                <h2 id="movies-title">Filmler</h2>
+                <div class="catalog-heading">
+                    <h2 id="movies-title">Filmler</h2>
+                    <p id="catalog-count" role="status"></p>
+                </div>
+                <div class="catalog-tools">
+                <label class="catalog-sort">
+                    <svg class="icon" aria-hidden="true"><use href="#sort"/></svg>
+                    <span class="visually-hidden">Filmleri sırala</span>
+                    <select id="catalog-sort">
+                        <option value="catalog">Katalog sırası</option>
+                        <option value="latest">Son eklenenler</option>
+                        <option value="score">IMDb puanı</option>
+                        <option value="name">Film adı (A–Z)</option>
+                    </select>
+                    <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
+                </label>
                 <button type="button" class="aisle-switch" aria-pressed="true">
+                    <span class="visually-hidden">Salon ışıkları</span>
                     <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
                         <path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9Zm1 3h4m-3 3h2"/>
                         <path class="filament" d="M12 17v-6L9.5 8.5M12 11l2.5-2.5"/>
@@ -87,6 +69,7 @@
                     <svg class="icon" aria-hidden="true"><use href="#sliders"/></svg>
                     Filtrele <span id="filter-count" hidden></span>
                 </button>
+                </div>
             </div>
             <div id="active-filters" role="group" hidden></div>
             <div class="catalog-stage">
@@ -94,6 +77,7 @@
                 <div class="movie-empty" role="status">
                     <partial name="_Spotlights" />
                     <button type="button" class="slate">
+                        <span class="visually-hidden">Klaketi çal</span>
                         <span class="slate-arm"></span>
                         <span class="slate-board"><span class="brand-mark" aria-hidden="true"></span></span>
                     </button>
@@ -106,10 +90,12 @@
                 <li class="movie-card">
                     <a>
                         <div class="poster">
-                            <span class="movie-score"></span>
                             <span class="card-explore">İncele<svg class="icon"><use href="#right"/></svg></span>
                         </div>
-                        <h3></h3>
+                        <div class="movie-caption">
+                            <h3></h3>
+                            <span class="movie-score"></span>
+                        </div>
                         <p class="movie-genres"></p>
                     </a>
                 </li>
@@ -119,19 +105,19 @@
     <partial name="_MovieDetail" />
     <partial name="_AdminPanel" />
 </main>
-<dialog id="catalog-search">
-    <partial name="_CatalogSearch" model="@("global")" />
+<dialog id="catalog-search" aria-labelledby="search-label">
+    <partial name="_CatalogSearch" />
 </dialog>
 <dialog id="filters" aria-labelledby="filters-title">
     <div class="filter-header">
         <h2 id="filters-title">Filtreler</h2>
         <span id="selection-count" role="status" hidden></span>
-        <button class="dismiss" data-close><svg class="icon"><use href="#close"/></svg></button>
+        <button class="dismiss" data-close><svg class="icon"><use href="#close"/></svg><span class="visually-hidden">Filtreleri kapat</span></button>
     </div>
     <div class="filter-content">
         <div class="heading-group">
             <h3 id="categories-title">Kategoriler</h3>
-            <button class="text-link" data-action="random" disabled><svg class="icon" aria-hidden="true"><use href="#shuffle"/></svg>Rastgele seç</button>
+            <button class="secondary" data-action="random" disabled><svg class="icon" aria-hidden="true"><use href="#shuffle"/></svg>Rastgele seç</button>
         </div>
         <label class="search">
             <svg class="icon" aria-hidden="true"><use href="#search"/></svg>
@@ -169,9 +155,9 @@
     <script src="~/js/admin-movies.js" asp-append-version="true" defer></script>
     <script src="~/js/admin-categories.js" asp-append-version="true" defer></script>
     <script src="~/js/admin-users.js" asp-append-version="true" defer></script>
-    <script src="~/js/scene-cat.js" asp-append-version="true" defer></script>
-    <script src="~/js/atmosphere.js" asp-append-version="true" defer></script>
+    <script src="~/js/admin-showcase.js" asp-append-version="true" defer></script>
     <script src="~/js/cinema-details.js" asp-append-version="true" defer></script>
+    <script src="~/js/showcase.js" asp-append-version="true" defer></script>
     <script src="~/js/discovery.js" asp-append-version="true" defer></script>
     <script src="~/js/site.js" asp-append-version="true" defer></script>
 }

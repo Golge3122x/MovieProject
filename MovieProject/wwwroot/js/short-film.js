@@ -6,7 +6,7 @@
     const wheels = footer.querySelectorAll(".wheel");
     const button = footer.querySelector(".short-film");
     const canvas = button.querySelector("canvas");
-    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const motion = cinemaMotion;
     const sounds = typeof cinemaSound === "undefined" ? null : cinemaSound;
     const pixelsPerSecond = 80;
     const cursor = document.createElement("span");

@@ -10,6 +10,8 @@ namespace Core.IRepository
     public interface IMovieRepository
     {
         Task<IEnumerable<MovieListDTO>> MovieLIST();
+        Task<int[]> ShowcaseList();
+        Task<bool> SaveShowcase(int[] movieIds, int[] previousIds, int activeUserID);
         Task<MovieDTO> MovieSELECT(int movieID);
         Task<bool> IsPosterInUse(string photoPath);
         Task<ResultDTO> MovieSAVE(int movieID, string movieName, string description, string photoPath, decimal movieIMDBPoint, int activeUserID, int[]? categoryIDs = null);

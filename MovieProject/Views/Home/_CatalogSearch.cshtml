@@ -1,24 +1,17 @@
-@model string
 <div class="lookup">
     <form role="search" class="search-field" autocomplete="off">
         <svg class="icon" aria-hidden="true"><use href="#search"/></svg>
-        <input type="search" placeholder="Film veya kategori ara…" maxlength="120" aria-controls="@Model-results" />
-        @if (Model == "global")
-        {
-            <button class="close-search" type="button" data-close><svg class="icon"><use href="#close"/></svg></button>
-        }
-        else
-        {
-            <button type="submit"><svg class="icon"><use href="#right"/></svg></button>
-        }
+        <label id="search-label" class="visually-hidden" for="movie-query">Film veya kategori ara</label>
+        <input id="movie-query" type="search" placeholder="Film veya kategori ara…" maxlength="120" aria-controls="global-results" />
+        <button class="close-search" type="button" data-close><svg class="icon"><use href="#close"/></svg><span class="visually-hidden">Aramayı kapat</span></button>
     </form>
-    <div class="search-results" id="@Model-results" hidden>
-        <section aria-labelledby="@Model-film-title">
-            <h3 id="@Model-film-title"><svg class="icon" aria-hidden="true"><use href="#film"/></svg>Filmler <span></span></h3>
+    <div class="search-results" id="global-results" hidden>
+        <section aria-labelledby="global-film-title">
+            <h3 id="global-film-title">Filmler <span></span></h3>
             <div class="film-matches"></div>
         </section>
-        <section aria-labelledby="@Model-genre-title">
-            <h3 id="@Model-genre-title"><svg class="icon" aria-hidden="true"><use href="#tag"/></svg>Kategoriler <span></span></h3>
+        <section aria-labelledby="global-genre-title">
+            <h3 id="global-genre-title">Kategoriler <span></span></h3>
             <div class="genre-matches"></div>
         </section>
         <span class="match-count" role="status"></span>

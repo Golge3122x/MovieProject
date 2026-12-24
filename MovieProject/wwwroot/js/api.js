@@ -28,7 +28,7 @@ const movieApi = (() => {
             const message = result?.errorMessage;
             if (response.status === 403) throw new Error("Bu işlem için yetkiniz yok.");
             if (typeof message === "string" && message.length < 220 && !/sql|exception|procedure|server|connection/i.test(message))
-                throw new Error(message);
+                throw Object.assign(new Error(message), { status: response.status });
             throw new Error("İşlem tamamlanamadı. Lütfen tekrar deneyin.");
         }
         // User doğrudan DTO, diğer uçlar data ile sarılı yanıt döndürüyor.
@@ -37,6 +37,10 @@ const movieApi = (() => {
 
     return {
         movies: () => request("/Movie/MovieList"),
+        showcase: () => request("/Movie/Showcase"),
+        saveShowcase: (token, movieIds, previousIds) => request("/Movie/SaveShowcase", {
+            method: "PUT", token, body: { movieIds, previousIds }
+        }),
         movie: id => request("/Movie/MovieSelect?movieID=" + encodeURIComponent(id)),
         movieCategories: () => request("/MovieCategory/MovieCategoryList"),
         posterUrl: path => base + path,

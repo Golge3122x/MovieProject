@@ -28,6 +28,8 @@ let toastTimer;
 const categoryPanel = createCategoryPanel();
 const userPanel = find("#users-panel") ? createUserPanel() : null;
 const catalog = createMovieCatalog();
+const showcase = createShowcase();
+const showcasePanel = createShowcasePanel();
 const moviePanel = createMoviePanel();
 const filmPage = createFilmPage();
 
@@ -111,10 +113,11 @@ function route() {
     }
     const users = hash === "#yonetim/kullanicilar" && !!userPanel;
     const films = hash === "#yonetim/filmler";
+    const featured = hash === "#yonetim/vitrin";
     const catalogRoute = /^#filmler(?:\/([1-9]\d*))?$/.exec(hash);
     if (catalogRoute) catalog.setPage(Number(catalogRoute[1] || 1));
     const filmID = Number(/^#film\/([1-9]\d*)$/.exec(hash)?.[1]) || 0;
-    const adminRoute = hash === "#yonetim" || users || films;
+    const adminRoute = hash === "#yonetim" || users || films || featured;
     if (hash && !adminRoute && !filmID && !catalogRoute && !document.getElementById(hash.slice(1))) {
         location.replace(find("#home").dataset.missingUrl);
         return;
@@ -125,12 +128,22 @@ function route() {
         hash = "#anasayfa";
     }
     find("#home").hidden = admin || !!filmID;
+    showcase.refresh();
     find("#movie-detail").hidden = !filmID;
     find(".cinema-footer").hidden = admin;
     if (!admin) categoryPanel.clear();
     find("#admin").hidden = !admin;
+    if (admin) {
+        const [heading, note] = featured ? ["Ana sayfa vitrini", "Filmleri seç, sıralamayı düzenle ve ana sayfada yayınla."] :
+            users ? ["Kullanıcılar", "Üye bilgilerini ve yönetici yetkilerini düzenle."] :
+            films ? ["Filmler", "Katalogdaki filmleri, kapak fotoğraflarını ve kategorileri yönet."] :
+            ["Kategoriler", "Film kategorilerini düzenle veya yeni bir kategori ekle."];
+        find("#admin-page-title").textContent = heading;
+        find("#admin-page-note").textContent = note;
+    }
+    showcasePanel.setVisible(admin && featured);
     if (userPanel) {
-        find("#category-panel").hidden = (users || films) && admin;
+        find("#category-panel").hidden = !admin || users || films || featured;
         find("#movies-panel").hidden = !films || !admin;
         moviePanel.render();
         userPanel.setVisible(users && admin);
@@ -139,12 +152,12 @@ function route() {
             else tab.removeAttribute("aria-current");
         }
     }
-    const current = admin ? "#yonetim" : (catalogRoute || filmID ? "#filmler" : "#anasayfa");
+    const current = admin ? "#yonetim/vitrin" : (catalogRoute || filmID ? "#filmler" : "#anasayfa");
     for (const link of document.querySelectorAll("header nav a, #admin-link")) {
         if (link.hash === current) link.setAttribute("aria-current", "page");
         else link.removeAttribute("aria-current");
     }
-    const title = admin && users ? "Kullanıcı yönetimi" : admin && films ? "Film yönetimi" :
+    const title = admin ? find("#admin-page-title").textContent + " · Yönetim" :
         find("header [aria-current]").textContent.trim();
     document.title = title + " · MovieProject";
     filmPage.show(filmID);
@@ -192,6 +205,7 @@ function setPasswordVisible(button, visible) {
     const input = button.parentElement.querySelector("input");
     input.type = visible ? "text" : "password";
     button.querySelector("use").setAttribute("href", visible ? "#eye-off" : "#eye");
+    button.querySelector(".visually-hidden").textContent = visible ? "Şifreyi gizle" : "Şifreyi göster";
 }
 
 function openAuth(mode) {
@@ -467,7 +481,6 @@ async function loadCategories() {
     renderCategories();
     moviePanel.render();
     globalSearch.refresh();
-    heroSearch.refresh();
     try {
         categories = await movieApi.categories();
         for (const id of activeCategories.keys()) {
@@ -575,7 +588,6 @@ function showMovies() {
 
 const filterDialog = find("#filters");
 const globalSearch = initCatalogSearch(find("#catalog-search .lookup"));
-const heroSearch = initCatalogSearch(find(".hero .lookup"));
 for (const dialog of [filterDialog, find("#catalog-search")]) {
     dialog.addEventListener("click", event => {
         if (event.target !== dialog) return;
@@ -590,13 +602,19 @@ filterDialog.addEventListener("close", () => {
 });
 
 const header = find("header");
-function updateHeaderBackground() {
-    header.classList.toggle("scrolled", window.scrollY > 24);
+const menu = find(".menu-toggle");
+function closeNavigation() {
+    menu.setAttribute("aria-expanded", "false");
 }
-
-window.addEventListener("scroll", updateHeaderBackground, { passive: true });
-updateHeaderBackground();
-initCarousel();
+menu.addEventListener("click", () => {
+    menu.setAttribute("aria-expanded", String(menu.getAttribute("aria-expanded") !== "true"));
+});
+document.addEventListener("click", event => {
+    if (!event.target.closest(".menu-toggle, #site-nav .motion-control")) closeNavigation();
+});
+header.addEventListener("focusout", event => {
+    if (!event.relatedTarget?.closest("#site-nav, .menu-toggle")) closeNavigation();
+});
 find("#filter").addEventListener("input", renderCategories);
 find("#account-toggle").addEventListener("click", () => toggleMenu(find("#account-menu").hidden));
 userForm.querySelectorAll("[data-password]").forEach(button => {
@@ -656,10 +674,14 @@ window.addEventListener("session-expired", () => {
 window.addEventListener("hashchange", route);
 window.addEventListener("keydown", event => {
     if (event.key === "Escape") toggleMenu(false);
+    if (event.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
+        closeNavigation();
+        menu.focus();
+    }
     if (event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey &&
         !find("dialog[open]") && !event.target.closest("input, textarea, select, [contenteditable]")) {
         event.preventDefault();
-        if (!find("#admin").hidden) find("#admin section:not([hidden]) .search input").focus();
+        if (!find("#admin").hidden) find("#admin section:not([hidden]) .search input")?.focus();
         else globalSearch.open();
     }
 });

@@ -6,8 +6,8 @@
 <html lang="tr">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#090c10" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#0d0e10" />
     <title>@ViewData["Title"] · MovieProject</title>
     <link rel="icon" href="~/mark.svg" type="image/svg+xml" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -17,6 +17,12 @@
         <link rel="stylesheet" href="~/css/cinema.css" asp-append-version="true" />
     }
     @await RenderSectionAsync("Styles", required: false)
+    <link rel="stylesheet" href="~/css/interface.css" asp-append-version="true" />
+    @if (ViewData["HideFooter"] is not true)
+    {
+        <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+    }
+    <script src="~/js/motion.js" asp-append-version="true"></script>
 </head>
 <body data-api="@apiUrl">
     <partial name="_Icons" />

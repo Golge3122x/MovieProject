@@ -2,7 +2,7 @@
 @inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider Files
 
 <partial name="_SoundButton" />
-@foreach (var sound in new[] { "cat", "cat-soft", "cat-short", "switch" }.Concat(Model))
+@foreach (var sound in new[] { "switch" }.Concat(Model))
 {
     var url = Url.Content($"~/sounds/{sound}.wav");
     <audio data-sound="@sound" preload="auto" src="@Files.AddFileVersionToPath(Context.Request.PathBase, url)"></audio>

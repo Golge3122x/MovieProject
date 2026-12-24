@@ -16,6 +16,7 @@ namespace MovieAPI.Modules
             builder.RegisterType<MovieRepository>().As<IMovieRepository>();
             builder.RegisterType<CommentRepository>().As<ICommentRepository>();
             builder.RegisterType<MovieCategoryRepository>().As<IMovieCategoryRepository>();
+            builder.RegisterType<ActorRepository>().As<IActorRepository>();
 
 
             //Service
@@ -24,6 +25,7 @@ namespace MovieAPI.Modules
             builder.RegisterType<MovieService>().As<IMovieService>();
             builder.RegisterType<CommentService>().As<ICommentService>();
             builder.RegisterType<MovieCategoryService>().As<IMovieCategoryService>();
+            builder.RegisterType<ActorService>().As<IActorService>();
         }
     }
 }

@@ -10,7 +10,8 @@
 <main class="missing" data-backdrop="city">
     <div class="wrap missing-bar">
         <partial name="_Brand" model="@(Url.Content("~/"))" />
-        <partial name="_SoundControl" model="@(new[] { "reel", "sprocket", "projector", "brake" })" />
+        <partial name="_MotionControl" />
+        <partial name="_SoundControl" model="@(new[] { "cat", "cat-soft", "cat-short", "reel", "sprocket", "projector", "brake" })" />
         <button type="button" class="film-playback" aria-controls="film-strip" hidden>
             <svg class="icon" aria-hidden="true"><use href="#play"/></svg>
             <span>Şeridi oynat</span>

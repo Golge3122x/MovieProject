@@ -34,6 +34,7 @@ function setPoster(container, movie, lazy = false, onError, previewUrl) {
     if (!address) return;
     const image = new Image();
     image.alt = "";
+    image.decoding = "async";
     image.referrerPolicy = "no-referrer";
     if (lazy) image.loading = "lazy";
     image.onerror = () => {
@@ -45,7 +46,7 @@ function setPoster(container, movie, lazy = false, onError, previewUrl) {
     image.src = address;
 }
 
-function moviePreview(movie) {
+function moviePreview(movie, showArrow = true) {
     const cover = document.createElement("span");
     cover.className = "poster";
     setPoster(cover, movie, true);
@@ -61,7 +62,8 @@ function moviePreview(movie) {
     if (genres.length) details.append(" · " + genres.map(c => c.categoryName).join(", "));
     summary.append(name, details);
     const preview = document.createDocumentFragment();
-    preview.append(cover, summary, icon("right"));
+    preview.append(cover, summary);
+    if (showArrow) preview.append(icon("right"));
     return preview;
 }
 
@@ -109,6 +111,13 @@ function catalogHash(page) {
 function createMovieCatalog() {
     const list = find("#movie-list");
     const template = find("#movie-card");
+    const sort = find("#catalog-sort");
+    const count = find("#catalog-count");
+    const sortBy = {
+        latest: (a, b) => b.movieID - a.movieID,
+        score: (a, b) => b.movieIMDBPoint - a.movieIMDBPoint || a.movieID - b.movieID,
+        name: (a, b) => a.movieName.localeCompare(b.movieName, "tr")
+    };
     const remove = find("#remove-item");
     const pager = createPager(find("#movie-pages"), number => {
         location.hash = catalogHash(number);
@@ -116,6 +125,8 @@ function createMovieCatalog() {
     let previousSelection = "";
     let renderedPage;
     let movies = [];
+    let showcaseIds = [];
+    let showcaseError = "";
     let links = new Map();
     let busy = true;
     let error = "";
@@ -153,13 +164,17 @@ function createMovieCatalog() {
             const matches = selected.length
                 ? movies.filter(movie => selected.some(id => links.get(movie.movieID)?.has(id)))
                 : movies;
-            list.replaceChildren(...pager.slice(matches).map(card));
+            const compare = sortBy[sort.value];
+            const ordered = compare ? [...matches].sort(compare) : matches;
+            list.replaceChildren(...pager.slice(ordered).map(card));
+            count.textContent = matches.length + " film";
             renderedPage = pager.page;
             const address = catalogHash(pager.page);
             if (location.hash.startsWith("#filmler/") && location.hash !== address)
                 history.replaceState(null, "", address);
             find(".film-nav a").href = address;
         } else {
+            count.textContent = "";
             renderedPage = null;
             list.replaceChildren();
             find("#movie-pages").hidden = true;
@@ -185,7 +200,8 @@ function createMovieCatalog() {
         moviePanel.render();
         filmPage.refreshCatalog();
         globalSearch.refresh();
-        heroSearch.refresh();
+        showcase.refresh();
+        showcasePanel.render();
     }
 
     async function load() {
@@ -193,10 +209,15 @@ function createMovieCatalog() {
         busy = true;
         error = "";
         moviePanel.render();
+        showcasePanel.render();
         filter();
         try {
-            const [items, connections] = await Promise.all([movieApi.movies(), movieApi.movieCategories()]);
+            const [items, connections, order] = await Promise.all([
+                movieApi.movies(), movieApi.movieCategories(), movieApi.showcase().catch(() => null)
+            ]);
             if (request !== revision) return;
+            showcaseError = Array.isArray(order) ? "" : "Vitrin sırası yüklenemedi. API sürümünü ve bağlantıyı kontrol et.";
+            showcaseIds = Array.isArray(order) ? order : [];
             links = new Map();
             for (const { movieID, categoryID } of connections) {
                 if (!links.has(movieID)) links.set(movieID, new Set());
@@ -230,8 +251,22 @@ function createMovieCatalog() {
         remove.close();
     });
 
+    sort.addEventListener("change", () => {
+        pager.setPage(1);
+        renderedPage = null;
+        filter();
+    });
+
     return {
         load, render, filter, genres, suggestions, askRemove, setPage: pager.setPage,
+        get showcaseIds() { return showcaseIds; },
+        get showcaseError() { return showcaseError; },
+        setShowcase(ids) {
+            showcaseIds = ids;
+            showcaseError = "";
+            showcase.refresh();
+            showcasePanel.render();
+        },
         get movies() { return movies; },
         get busy() { return busy; },
         get error() { return error; }

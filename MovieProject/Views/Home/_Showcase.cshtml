@@ -1,0 +1,38 @@
+<section id="anasayfa" class="showcase" aria-labelledby="headline" aria-busy="true">
+    <div class="showcase-art" aria-hidden="true"></div>
+    <div class="wrap showcase-inner">
+        <div class="feature">
+            <h1 id="headline">Film arşivi</h1>
+            <div class="feature-meta" hidden>
+                <span class="imdb">IMDb</span>
+                <svg class="rating-star" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 1.5 3.1 6.8 7.5.9-5.5 5.1 1.5 7.3-6.6-3.7-6.6 3.7 1.5-7.3-5.5-5.1 7.5-.9Z"/></svg>
+                <strong></strong>
+                <span class="feature-genres"></span>
+            </div>
+            <p class="feature-note"></p>
+            <div class="feature-actions">
+                <a class="primary" href="#filmler" hidden>Filmi incele<svg class="icon" aria-hidden="true"><use href="#right"/></svg></a>
+                <button class="secondary" type="button" id="pick-movie" hidden>
+                    <svg class="icon" aria-hidden="true"><use href="#shuffle"/></svg>Rastgele seç
+                </button>
+            </div>
+        </div>
+        <div class="feature-controls" role="group" aria-labelledby="featured-title" hidden>
+            <span class="visually-hidden" id="featured-title">Öne çıkan filmler</span>
+            <span class="feature-index"></span>
+            <button type="button" data-direction="-1">
+                <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
+                <span class="visually-hidden">Önceki film</span>
+            </button>
+            <div class="feature-steps"></div>
+            <button type="button" data-direction="1">
+                <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
+                <span class="visually-hidden">Sonraki film</span>
+            </button>
+            <button type="button" id="feature-pause">
+                <svg class="icon" aria-hidden="true"><use href="#pause"/></svg>
+                <span class="visually-hidden">Film geçişlerini duraklat</span>
+            </button>
+        </div>
+    </div>
+</section>

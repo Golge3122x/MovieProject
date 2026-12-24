@@ -1,7 +1,7 @@
 "use strict";
 
 (() => {
-    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const motion = cinemaMotion;
     const slate = document.querySelector(".slate");
     const arm = slate.querySelector(".slate-arm");
     const stage = document.querySelector(".catalog-stage");
@@ -50,8 +50,8 @@
         const rect = poster.getBoundingClientRect();
         const x = (event.clientX - rect.left) / rect.width;
         const y = (event.clientY - rect.top) / rect.height;
-        poster.style.setProperty("--tilt-x", (0.5 - y) * 10 + "deg");
-        poster.style.setProperty("--tilt-y", (x - 0.5) * 12 + "deg");
+        poster.style.setProperty("--tilt-x", (0.5 - y) * 4 + "deg");
+        poster.style.setProperty("--tilt-y", (x - 0.5) * 5 + "deg");
         poster.style.setProperty("--spot-x", x * 100 + "%");
         poster.style.setProperty("--spot-y", y * 100 + "%");
     });

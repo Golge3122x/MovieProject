@@ -33,7 +33,7 @@
                 <span id="reel-help" hidden>İleri veya geri sarmak için makarayı yatay sürükle ya da sağ ve sol ok tuşlarını kullan.</span>
                 <span>© @DateTime.Now.Year MovieProject</span>
             </div>
-            <partial name="_SoundButton" />
+            <partial name="_SoundControl" model="@(new[] { "clap", "projector", "brake", "reel", "sprocket" })" />
             <button type="button" data-action="top">Başa dön <svg class="icon" aria-hidden="true"><use href="#up"/></svg></button>
         </div>
     </div>

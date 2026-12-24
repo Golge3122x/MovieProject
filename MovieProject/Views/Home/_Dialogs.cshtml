@@ -1,5 +1,5 @@
 <dialog id="auth" aria-labelledby="auth-title">
-    <button class="dismiss" data-close><svg class="icon"><use href="#close"/></svg></button>
+    <button class="dismiss" data-close><svg class="icon"><use href="#close"/></svg><span class="visually-hidden">Kapat</span></button>
     <h2 id="auth-title"></h2>
     <form id="user-form">
         <div class="pair" data-details>
@@ -11,13 +11,13 @@
         <label>Şifre
             <span class="password">
                 <input name="password" type="password" autocomplete="current-password" required maxlength="100"/>
-                <button type="button" data-password><svg class="icon"><use href="#eye"/></svg></button>
+                <button type="button" data-password><svg class="icon"><use href="#eye"/></svg><span class="visually-hidden">Şifreyi göster</span></button>
             </span>
         </label>
         <label data-details>Şifre tekrarı
             <span class="password">
                 <input name="confirmPassword" type="password" autocomplete="new-password" required maxlength="100" aria-describedby="auth-error"/>
-                <button type="button" data-password><svg class="icon"><use href="#eye"/></svg></button>
+                <button type="button" data-password><svg class="icon"><use href="#eye"/></svg><span class="visually-hidden">Şifreyi göster</span></button>
             </span>
         </label>
         <p id="auth-error" class="error" role="alert"></p>
@@ -26,7 +26,7 @@
     <p class="alternate"><span></span> <button class="text-link" data-auth=""></button></p>
 </dialog>
 <dialog id="profile" aria-labelledby="profile-title">
-    <button class="dismiss" data-close><svg class="icon"><use href="#close"/></svg></button>
+    <button class="dismiss" data-close><svg class="icon"><use href="#close"/></svg><span class="visually-hidden">Kapat</span></button>
     <div class="profile-heading">
         <span class="avatar" aria-hidden="true"></span>
         <div>
@@ -49,7 +49,7 @@
     </form>
 </dialog>
 <dialog id="category" aria-labelledby="category-title">
-    <button class="dismiss" data-close><svg class="icon"><use href="#close"/></svg></button>
+    <button class="dismiss" data-close><svg class="icon"><use href="#close"/></svg><span class="visually-hidden">Kapat</span></button>
     <div class="category-body">
         <span class="caption">Film kategorisi</span>
         <h2 id="category-title"></h2>
@@ -68,7 +68,7 @@
     </div>
 </dialog>
 <dialog id="confirm" aria-labelledby="confirm-title">
-    <button class="dismiss" data-close><svg class="icon"><use href="#close"/></svg></button>
+    <button class="dismiss" data-close><svg class="icon"><use href="#close"/></svg><span class="visually-hidden">Kapat</span></button>
     <h2 id="confirm-title"></h2>
     <p class="question"></p>
     <form id="confirm-form">

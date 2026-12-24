@@ -1,0 +1,57 @@
+<section id="showcase-panel" aria-labelledby="showcase-admin-title" hidden>
+    <div class="showcase-feedback">
+        <p id="showcase-message" role="status"></p>
+        <button type="button" id="reload-showcase" class="secondary" hidden>Listeyi yenile</button>
+    </div>
+    <div id="showcase-workspace" hidden>
+        <div class="showcase-preview">
+            <div class="preview-art" aria-hidden="true"></div>
+            <div class="preview-copy">
+                <span class="preview-state"></span>
+                <h3></h3>
+                <p></p>
+            </div>
+            <div class="preview-controls">
+                <button type="button" data-preview="-1">
+                    <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
+                    <span class="visually-hidden">Önceki filmi önizle</span>
+                </button>
+                <span></span>
+                <button type="button" data-preview="1">
+                    <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
+                    <span class="visually-hidden">Sonraki filmi önizle</span>
+                </button>
+            </div>
+        </div>
+        <div class="showcase-columns">
+            <div class="lineup">
+                <div class="lineup-title">
+                    <h3>Gösterim sırası <span id="lineup-count"></span></h3>
+                    <button type="button" class="secondary" id="automatic-showcase">Otomatik seç</button>
+                </div>
+                <p id="lineup-help"></p>
+                <ol id="showcase-order" aria-describedby="lineup-help"></ol>
+            </div>
+            <div class="library">
+                <h3>Film seç <span id="library-count"></span></h3>
+                <label class="search">
+                    <svg class="icon" aria-hidden="true"><use href="#search"/></svg>
+                    <span class="visually-hidden">Vitrine eklenecek filmi ara</span>
+                    <input id="showcase-search" type="search" autocomplete="off" placeholder="Film veya kategori ara" maxlength="120" />
+                    <kbd aria-hidden="true">/</kbd>
+                </label>
+                <div id="showcase-library"></div>
+            </div>
+        </div>
+    </div>
+    <template id="lineup-item">
+        <li draggable="true">
+            <svg class="icon grip" viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="3" d="M8 5h.1M15 5h.1M8 12h.1M15 12h.1M8 19h.1M15 19h.1"/></svg>
+            <span class="order-number"></span>
+            <button type="button" class="lineup-film" data-move="preview"></button>
+            <button type="button" data-move="up"><svg class="icon" aria-hidden="true"><use href="#down"/></svg></button>
+            <button type="button" data-move="down"><svg class="icon" aria-hidden="true"><use href="#down"/></svg></button>
+            <button type="button" data-move="remove"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+        </li>
+    </template>
+</section>

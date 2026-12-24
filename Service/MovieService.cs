@@ -25,6 +25,9 @@ namespace Service
             return await _movieRepository.MovieSELECT(movieID);
         }
         public Task<bool> IsPosterInUse(string photoPath) => _movieRepository.IsPosterInUse(photoPath);
+        public Task<int[]> ShowcaseList() => _movieRepository.ShowcaseList();
+        public Task<bool> SaveShowcase(int[] movieIds, int[] previousIds, int activeUserID)
+            => _movieRepository.SaveShowcase(movieIds, previousIds, activeUserID);
 
         public async Task<ResultDTO> MovieSAVE(int movieID, string movieName, string description, string photoPath, decimal movieIMDBPoint, int activeUserID, int[]? categoryIDs = null)
         {

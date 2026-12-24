@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace Repository
@@ -91,6 +92,38 @@ namespace Repository
             return await con.ExecuteScalarAsync<bool>(
                 "SELECT CASE WHEN EXISTS (SELECT 1 FROM dbo.Movies WHERE PhotoPath = @PhotoPath) THEN 1 ELSE 0 END",
                 new { PhotoPath = photoPath });
+        }
+
+        public async Task<int[]> ShowcaseList()
+        {
+            using var con = new SqlConnection(_connectionString);
+            return (await con.QueryAsync<int>("SELECT MovieID FROM dbo.MovieShowcase ORDER BY Position")).ToArray();
+        }
+
+        public async Task<bool> SaveShowcase(int[] movieIds, int[] previousIds, int activeUserID)
+        {
+            using var con = new SqlConnection(_connectionString);
+            await con.OpenAsync();
+            using var transaction = con.BeginTransaction();
+            var admin = await con.ExecuteScalarAsync<bool>(
+                "SELECT RoleID FROM dbo.Users WITH (HOLDLOCK) WHERE UserID = @activeUserID",
+                new { activeUserID }, transaction);
+            if (!admin) throw new UnauthorizedAccessException();
+
+            // İki yönetici aynı anda düzenlerse son kayıt diğerinin sırasını ezmesin.
+            var current = await con.QueryAsync<int>(
+                "SELECT MovieID FROM dbo.MovieShowcase WITH (UPDLOCK, HOLDLOCK) ORDER BY Position",
+                transaction: transaction);
+            if (!current.SequenceEqual(previousIds)) return false;
+
+            await con.ExecuteAsync("""
+                DELETE FROM dbo.MovieShowcase;
+                INSERT INTO dbo.MovieShowcase (Position, MovieID)
+                SELECT CAST([key] AS int) + 1, CAST([value] AS int)
+                FROM OPENJSON(@ordered);
+                """, new { ordered = JsonSerializer.Serialize(movieIds) }, transaction);
+            await transaction.CommitAsync();
+            return true;
         }
 
         public async Task<ResultDTO> MovieDELETE(int movieID, int activeUserID)

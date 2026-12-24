@@ -1,118 +1,5 @@
 "use strict";
 
-function initCarousel() {
-    const hero = find(".hero");
-    const picker = hero.querySelector(".scene-picker");
-    const slides = [...picker.querySelectorAll("[data-cover]")];
-    const playback = picker.querySelector("[data-playback]");
-    const expand = picker.querySelector("[data-expand]");
-    const hint = hero.querySelector(".scene-hint");
-    const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    let index = 0;
-    let start;
-    let resumeOnCollapse = false;
-
-    function showSlide(next, remember = false) {
-        index = (next + slides.length) % slides.length;
-        const cover = slides[index].dataset.cover;
-        const photo = hero.querySelector('[data-scene="' + cover + '"]');
-        if (photo.dataset.srcset && !photo.srcset) photo.srcset = photo.dataset.srcset;
-        hero.dataset.backdrop = cover;
-        hint.textContent = slides[index].dataset.hint;
-        slides.forEach((item, i) => item.setAttribute("aria-pressed", String(i === index)));
-        if (remember) {
-            try {
-                localStorage.setItem("movie.cover", cover);
-            } catch {
-                // Tercih yalnızca bu sayfada geçerli kalır.
-            }
-        }
-    }
-
-    function setPaused(paused) {
-        picker.classList.toggle("paused", paused);
-        playback.querySelector("use").setAttribute("href", paused ? "#play" : "#pause");
-    }
-
-    try {
-        const saved = localStorage.getItem("movie.cover");
-        const savedIndex = slides.findIndex(item => item.dataset.cover === saved);
-        if (savedIndex >= 0) showSlide(savedIndex);
-    } catch {
-        // Tarayıcı depolamayı engellediğinde ilk kapak görünür.
-    }
-
-    function setExpanded(expanded) {
-        if (expanded) {
-            resumeOnCollapse = !picker.classList.contains("paused");
-            setPaused(true);
-        } else if (resumeOnCollapse) {
-            setPaused(false);
-        }
-        hero.classList.toggle("expanded", expanded);
-        expand.focus({ preventScroll: true });
-    }
-
-    expand.addEventListener("click", () => setExpanded(!hero.classList.contains("expanded")));
-    window.addEventListener("keydown", event => {
-        if (hero.classList.contains("expanded") && (event.key === "Escape" || event.key === "/")) {
-            setExpanded(false);
-        }
-    });
-    window.addEventListener("hashchange", () => {
-        if (hero.classList.contains("expanded")) setExpanded(false);
-    });
-
-    hint.textContent = slides[index].dataset.hint;
-    setPaused(motion.matches);
-    motion.addEventListener("change", event => {
-        resumeOnCollapse = false;
-        setPaused(event.matches);
-    });
-    playback.addEventListener("click", () => {
-        resumeOnCollapse = false;
-        setPaused(!picker.classList.contains("paused"));
-    });
-    slides.forEach((button, i) => button.addEventListener("click", () => showSlide(i, true)));
-    for (const button of picker.querySelectorAll("[data-step]")) {
-        button.addEventListener("click", () => showSlide(index + Number(button.dataset.step), true));
-    }
-
-    // İlerleme çizgisiyle zamanlamayı birlikte durdurup devam ettir.
-    picker.addEventListener("animationend", event => {
-        if (event.animationName === "slide-progress") showSlide(index + 1);
-    });
-    picker.addEventListener("keydown", event => {
-        if (!["ArrowRight", "ArrowLeft"].includes(event.key)) return;
-        event.preventDefault();
-        showSlide(index + (event.key === "ArrowRight" ? 1 : -1), true);
-        slides[index].focus({ preventScroll: true });
-    });
-    const refreshAtmosphere = initAtmosphere(hero, picker, motion);
-    new IntersectionObserver(([entry]) => {
-        picker.classList.toggle("out-of-view", !entry.isIntersecting);
-        refreshAtmosphere();
-    }).observe(hero);
-    document.addEventListener("visibilitychange", () => {
-        picker.classList.toggle("inactive", document.hidden);
-        refreshAtmosphere();
-    });
-
-    hero.addEventListener("touchstart", event => {
-        start = event.touches.length === 1 && !event.target.closest(".lookup, button")
-            ? event.touches[0] : null;
-    }, { passive: true });
-    hero.addEventListener("touchend", event => {
-        if (!start) return;
-        const dx = event.changedTouches[0].clientX - start.clientX;
-        const dy = event.changedTouches[0].clientY - start.clientY;
-        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-            showSlide(index + (dx < 0 ? 1 : -1), true);
-        }
-        start = null;
-    }, { passive: true });
-}
-
 function searchKey(value) {
     return value.trim().toLocaleLowerCase("tr").replaceAll("ı", "i");
 }
@@ -126,7 +13,7 @@ function initCatalogSearch(root) {
 
     function close() {
         results.hidden = true;
-        if (dialog?.open) dialog.close();
+        dialog.close();
     }
 
     function fillGroup(list, items, onSelect, emptyText) {
@@ -176,20 +63,20 @@ function initCatalogSearch(root) {
             retry.textContent = "Tekrar dene";
             genres.append(retry);
         }
+        films.parentElement.hidden = !matches.length && !!tags.length && !catalog.error && !catalog.busy;
+        genres.parentElement.hidden = !tags.length && !!matches.length && !loadError && !loading;
         results.hidden = false;
+        results.scrollTop = 0;
         root.querySelector(".match-count").textContent = matches.length + " film, " + tags.length + " kategori";
     }
 
     function open() {
-        if (dialog && !dialog.open) dialog.showModal();
+        if (!dialog.open) dialog.showModal();
         render();
         input.focus();
         input.select();
     }
 
-    input.addEventListener("focus", () => {
-        if (dialog || input.value) render();
-    });
     input.addEventListener("input", render);
     root.querySelector("form").addEventListener("submit", event => {
         event.preventDefault();
@@ -209,15 +96,6 @@ function initCatalogSearch(root) {
         const step = event.key === "ArrowDown" ? 1 : -1;
         choices[(choices.indexOf(document.activeElement) + step + choices.length) % choices.length].focus();
     });
-    if (dialog) {
-        dialog.addEventListener("close", () => results.hidden = true);
-    } else {
-        document.addEventListener("pointerdown", event => {
-            if (!root.contains(event.target)) close();
-        });
-        document.addEventListener("focusin", event => {
-            if (!root.contains(event.target)) close();
-        });
-    }
+    dialog.addEventListener("close", () => results.hidden = true);
     return { open, refresh() { if (!results.hidden) render(); } };
 }

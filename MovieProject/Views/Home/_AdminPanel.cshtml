@@ -3,10 +3,15 @@
         <div class="panel-heading">
             <a href="#anasayfa" class="back">
                 <svg class="icon" aria-hidden="true"><use href="#right"/></svg>
+                <span class="visually-hidden">Siteye dön</span>
             </a>
-            <h1 id="panel-title">Admin <em>Paneli</em></h1>
+            <h1 id="panel-title">Yönetim</h1>
         </div>
         <div class="panel-links" role="navigation">
+            <a href="#yonetim/vitrin" id="showcase-admin-title">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="m10 8 5 3-5 3zM8 21h8"/></svg>Vitrin
+                <span id="showcase-count"></span>
+            </a>
             <a href="#yonetim" id="category-admin-title">
                 <svg class="icon" aria-hidden="true"><use href="#tag"/></svg>Kategoriler
                 <span id="category-count" role="status"></span>
@@ -21,6 +26,21 @@
             </a>
         </div>
     </div>
+    <div class="admin-content">
+        <div class="admin-heading">
+            <div>
+                <h2 id="admin-page-title">Kategoriler</h2>
+                <p id="admin-page-note"></p>
+            </div>
+            <div id="showcase-actions" hidden>
+                <button type="button" class="secondary" id="discard-showcase" disabled>Vazgeç</button>
+                <button type="button" class="primary" id="save-showcase" disabled>
+                    <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+                    <span>Kaydet</span>
+                </button>
+            </div>
+        </div>
+        <partial name="_AdminShowcase" />
     <section id="category-panel" aria-labelledby="category-admin-title">
         <div class="panel-tools">
             <label class="search">
@@ -39,9 +59,11 @@
             </label>
             <div class="view-switch" role="group">
                 <button type="button" aria-pressed="true" data-view="grid">
+                    <span class="visually-hidden">Izgara görünümü</span>
                     <svg class="icon" aria-hidden="true"><use href="#grid"/></svg>
                 </button>
                 <button type="button" aria-pressed="false" data-view="list">
+                    <span class="visually-hidden">Liste görünümü</span>
                     <svg class="icon" aria-hidden="true"><use href="#list"/></svg>
                 </button>
             </div>
@@ -55,4 +77,5 @@
     </section>
     <partial name="_AdminMovies" />
     <partial name="_AdminUsers" />
+    </div>
 </section>

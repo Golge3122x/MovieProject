@@ -8,7 +8,7 @@
     const controls = strip.querySelector(".film-controls");
     const playback = page.querySelector(".film-playback");
     const status = strip.querySelector(".frame-status");
-    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    const reducedMotion = cinemaMotion;
     let timer;
     let playing = false;
     let pointer = null;
@@ -377,6 +377,12 @@
     }
 
     playback.addEventListener("click", togglePlayback);
+    function syncMotion() {
+        if (reducedMotion.matches && playing) togglePlayback();
+        playback.disabled = reducedMotion.matches;
+    }
+    reducedMotion.addEventListener("change", syncMotion);
+    syncMotion();
     for (const button of controls.querySelectorAll("button")) {
         button.addEventListener("click", () => advance(Number(button.dataset.direction)));
         // Kaydırmadan hemen sonraki dokunuşta tarayıcı click olayını atlayabilir.

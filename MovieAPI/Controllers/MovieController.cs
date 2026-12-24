@@ -2,6 +2,7 @@
 using Core.IService;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
 using MovieAPI.Models;
 using MovieAPI.Services;
 using SixLabors.ImageSharp;
@@ -15,6 +16,48 @@ namespace MovieAPI.Controllers
     {
 
         IMovieService _movieService = movieService;
+
+        [HttpGet]
+        [AllowAnonymous]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public async Task<IActionResult> Showcase()
+        {
+            try
+            {
+                return Ok200(await _movieService.ShowcaseList());
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Vitrin sırası okunamadı.");
+                return StatusCode(500, new { errorMessage = "Vitrin yüklenemedi." });
+            }
+        }
+
+        [HttpPut]
+        [Authorize]
+        public async Task<IActionResult> SaveShowcase([FromBody] ShowcaseModel model)
+        {
+            if (!ActiveRoleID) return Forbid();
+            if (model.MovieIds.Any(id => id <= 0) || model.MovieIds.Distinct().Count() != model.MovieIds.Length)
+                return BadRequest(new { errorMessage = "Her filmi yalnızca bir kez ekleyin." });
+            try
+            {
+                if (!await _movieService.SaveShowcase(model.MovieIds, model.PreviousIds, ActiveUserID))
+                    return Conflict(new { errorMessage = "Vitrin başka bir oturumda değişti. Listeyi yenileyin." });
+                return Ok200(model.MovieIds);
+            }
+            catch (UnauthorizedAccessException) { return Forbid(); }
+            catch (SqlException ex) when (ex.Number == 547)
+            {
+                return Conflict(new { errorMessage = "Seçilen filmlerden biri artık mevcut değil. Listeyi yenileyin." });
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Vitrin sırası kaydedilemedi.");
+                return StatusCode(500, new { errorMessage = "Vitrin kaydedilemedi. Lütfen tekrar deneyin." });
+            }
+        }
+
         [HttpGet]
         [AllowAnonymous]
         public async Task<IActionResult> MovieList()
