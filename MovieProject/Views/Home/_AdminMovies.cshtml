@@ -2,7 +2,7 @@
     <div class="panel-tools">
         <label class="search">
             <svg class="icon" aria-hidden="true"><use href="#search"/></svg>
-            <input type="search" id="movie-filter" aria-keyshortcuts="/" placeholder="Film veya kategori ara" autocomplete="off" />
+            <input type="search" id="movie-filter" aria-keyshortcuts="/" placeholder="Film, dizi veya kategori ara" autocomplete="off" />
             <kbd aria-hidden="true">/</kbd>
         </label>
         <label class="panel-sort">
@@ -15,11 +15,12 @@
             <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
         </label>
         <button class="primary" type="button" id="new-movie">
-            <svg class="icon" aria-hidden="true"><use href="#add"/></svg>Film Ekle
+            <svg class="icon" aria-hidden="true"><use href="#add"/></svg>İçerik ekle
         </button>
     </div>
+    <div id="video-transfers"></div>
     <div class="movies-head" aria-hidden="true">
-        <span>Film</span><span>IMDb</span><span>Eklenme tarihi</span><span>İşlemler</span>
+        <span>İçerik</span><span>IMDb</span><span>Eklenme tarihi</span><span>İşlemler</span>
     </div>
     <div id="admin-movies"></div>
     <div id="admin-movie-pages" class="page-buttons" role="group" aria-labelledby="movies-admin-title" hidden></div>
@@ -32,6 +33,7 @@
             <span class="row-score"></span>
             <time></time>
             <div class="row-actions">
+                <button type="button" class="secondary series-edit" hidden>Sezonlar</button>
                 <button type="button" class="secondary movie-edit"><svg class="icon"><use href="#edit"/></svg>Düzenle</button>
                 <button type="button" class="secondary movie-delete"><svg class="icon"><use href="#trash"/></svg>Sil</button>
             </div>
@@ -41,6 +43,12 @@
         <button type="button" class="dismiss" data-close><svg class="icon"><use href="#close"/></svg><span class="visually-hidden">Kapat</span></button>
         <h2 id="movie-editor-title"></h2>
         <form id="movie-form">
+            <fieldset id="content-type">
+                <legend class="visually-hidden">İçerik türü</legend>
+                <label><input type="radio" name="type" value="movie" checked />Film</label>
+                <label><input type="radio" name="type" value="series" />Dizi</label>
+            </fieldset>
+            <p id="type-warning" role="status" hidden></p>
             <div class="poster-tools">
                 <button type="button" class="poster" id="poster-preview" aria-describedby="poster-note">
                     <span class="visually-hidden">Kapak fotoğrafını seç veya buraya bırak</span>
@@ -64,11 +72,11 @@
             </div>
             <div class="editor-fields">
                 <div class="movie-fields">
-                    <label>Film adı<input name="movieName" maxlength="255" required autocomplete="off" /></label>
+                    <label><span id="content-name">Film adı</span><input name="movieName" maxlength="255" required autocomplete="off" /></label>
                     <label>IMDb puanı<input type="number" name="movieIMDBPoint" min="0" max="10" step="any" placeholder="0 – 10" required /></label>
                 </div>
                 <label id="poster-address" hidden>Kapak fotoğrafı adresi<input name="photoPath" placeholder="https://… veya /images/kapak.jpg" maxlength="1000" autocomplete="off" /></label>
-                <label>Film özeti<textarea name="description" rows="3" placeholder="Filmin konusunu yaz…"></textarea></label>
+                <label>Özet<textarea name="description" rows="3" placeholder="Konusunu yaz…"></textarea></label>
                 <fieldset>
                     <legend>Kategoriler <span id="choice-count"></span></legend>
                     <div class="choice-tools">
@@ -82,6 +90,31 @@
                     <p id="no-choices" role="status" hidden></p>
                 </fieldset>
             </div>
+            <div id="video-field">
+                <svg class="icon" aria-hidden="true"><use href="#film"/></svg>
+                <div>
+                    <h3>Film videosu</h3>
+                    <p id="video-note" role="status">MP4, MOV, MKV veya WebM · En fazla 20 GB</p>
+                    <p id="video-hint">Kaliteler kaynak videoya göre otomatik oluşturulur.</p>
+                </div>
+                <input id="video-file" type="file" accept=".mp4,.m4v,.mov,.mkv,.webm" hidden />
+                <button type="button" class="primary" id="publish-video" hidden>Yayımla</button>
+                <button type="button" class="secondary" id="pick-video" aria-describedby="video-note">Video seç</button>
+                <button type="button" class="secondary" id="clear-video" hidden>Vazgeç</button>
+                <button type="button" class="secondary remove-video" id="delete-video" hidden><svg class="icon" aria-hidden="true"><use href="#trash"/></svg><span>Videoyu sil</span></button>
+                <button type="button" class="secondary" id="cancel-video" hidden>Hazırlığı iptal et</button>
+            </div>
+            <p id="series-note" hidden>Sezonları, bölümleri ve videoları dizi kaydından sonra Sezonlar ekranında yönetebilirsin.</p>
+            <div class="cast-editor">
+                <div class="cast-heading">
+                    <h3>Oyuncu kadrosu <span id="role-count"></span></h3>
+                    <button type="button" id="pick-actors" class="secondary" aria-haspopup="dialog">
+                        <svg class="icon" aria-hidden="true"><use href="#add"/></svg>Oyuncu seç
+                    </button>
+                </div>
+                <p id="role-note" role="status"></p>
+                <div id="role-list"></div>
+            </div>
             <p class="error" role="alert"></p>
             <div class="actions">
                 <button type="button" class="secondary" data-close>Vazgeç</button>
@@ -89,4 +122,5 @@
             </div>
         </form>
     </dialog>
+    <partial name="_AdminSeries"/>
 </section>

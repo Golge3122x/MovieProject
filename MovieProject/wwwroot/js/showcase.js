@@ -41,7 +41,7 @@ function createShowcase() {
         image.fetchPriority = "high";
         image.onload = () => {
             if (current !== movie) return;
-            image.classList.toggle("portrait", image.naturalHeight > image.naturalWidth);
+            image.classList.toggle("showcase-portrait", image.naturalHeight > image.naturalWidth);
             art.replaceChildren(image);
             art.classList.remove("loading");
         };
@@ -77,7 +77,10 @@ function createShowcase() {
         meta.querySelector(".feature-genres").textContent = movie
             ? catalog.genres(movie.movieID).slice(0, 3).map(item => item.categoryName).join("  ·  ") : "";
         details.hidden = !movie;
-        if (movie) details.href = "#film/" + movie.movieID;
+        if (movie) {
+            details.href = "#film/" + movie.movieID;
+            details.firstChild.textContent = movie.isSeries ? "Diziyi incele" : "Filmi incele";
+        }
         for (const [i, button] of [...steps.children].entries()) {
             button.setAttribute("aria-pressed", String(i === index));
         }

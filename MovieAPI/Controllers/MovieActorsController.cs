@@ -5,6 +5,8 @@ using MovieAPI.Models;
 
 namespace MovieAPI.Controllers
 {
+    [ApiController]
+    [Route("[controller]/[action]")]
     public class MovieActorsController(IMovieActorsService movieActorsService) : BaseController
     {
         IMovieActorsService _movieActorsService = movieActorsService;
@@ -12,11 +14,11 @@ namespace MovieAPI.Controllers
         #region ..: MOVIE ACTORS LIST :..
         [HttpGet]
         [AllowAnonymous]
-        public async Task<IActionResult> MovieActorsList()
+        public async Task<IActionResult> MovieActorsList(int? movieID = null)
         {
             try
             {
-                var result = await _movieActorsService.MovieActorsLIST();
+                var result = await _movieActorsService.MovieActorsLIST(movieID);
                 return Ok200(result);
             }
             catch (Exception ex)
@@ -36,7 +38,7 @@ namespace MovieAPI.Controllers
                 var result = await _movieActorsService.MovieActorsSELECT(actorID, movieID);
                 return Ok200(result);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 return HandleException(ex);
             }
@@ -48,6 +50,8 @@ namespace MovieAPI.Controllers
         [Authorize]
         public async Task<IActionResult> MovieActorsSave([FromBody] MovieActorsSaveModel model)
         {
+            if (!ActiveRoleID) return Forbid();
+            if (model.CharacterName.Length > 100) return BadRequest();
             try
             {
                 var result = await _movieActorsService.MovieActorsSAVE(ActiveUserID, model.ActorID, model.MovieID, model.CharacterName,
@@ -66,6 +70,7 @@ namespace MovieAPI.Controllers
         [Authorize]
         public async Task<IActionResult> MovieActorsDelete(int movieID, int actorID)
         {
+            if (!ActiveRoleID) return Forbid();
             try
             {
                 var result = await _movieActorsService.MovieActorsDELETE(ActiveUserID, movieID, actorID);

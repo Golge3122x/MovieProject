@@ -1,0 +1,70 @@
+<section id="actors-panel" aria-labelledby="actors-title" hidden>
+    <div class="panel-tools">
+        <label class="search">
+            <svg class="icon" aria-hidden="true"><use href="#search"/></svg>
+            <span class="visually-hidden">Oyuncu ara</span>
+            <input type="search" id="actor-filter" placeholder="Oyuncu ara" autocomplete="off" aria-keyshortcuts="/" />
+            <kbd aria-hidden="true">/</kbd>
+        </label>
+        <button type="button" class="primary" id="new-actor">
+            <svg class="icon" aria-hidden="true"><use href="#add"/></svg>Oyuncu ekle
+        </button>
+    </div>
+    <div id="actor-status" role="status"></div>
+    <div id="actor-directory"></div>
+    <div id="actor-pages" class="page-buttons" hidden></div>
+    <template id="actor-card">
+        <article class="actor-card">
+            <button class="actor-summary" type="button" aria-haspopup="dialog">
+                <span class="portrait"></span>
+                <span><strong></strong><small></small></span>
+            </button>
+            <div class="actor-tools">
+                <button type="button" class="edit-actor"><svg class="icon" aria-hidden="true"><use href="#edit"/></svg>Düzenle</button>
+                <button type="button" class="delete-actor"><svg class="icon" aria-hidden="true"><use href="#trash"/></svg>Sil</button>
+            </div>
+        </article>
+    </template>
+</section>
+
+<dialog id="actor-editor" aria-labelledby="actor-editor-title">
+    <button type="button" class="dismiss" data-close><svg class="icon" aria-hidden="true"><use href="#close"/></svg><span class="visually-hidden">Kapat</span></button>
+    <h2 id="actor-editor-title">Oyuncu ekle</h2>
+    <form id="actor-form">
+        <div class="portrait-picker">
+            <button type="button" id="choose-portrait">
+                <span class="portrait"></span>
+                <span><strong>Fotoğraf seç</strong><small>JPG, PNG veya WebP · En fazla 5 MB</small></span>
+            </button>
+            <input type="file" id="actor-photo" accept="image/jpeg,image/png,image/webp" hidden />
+            <button type="button" class="link" id="remove-portrait" hidden>Kaldır</button>
+        </div>
+        <div class="actor-names">
+            <label>Ad<input name="firstName" maxlength="50" required autocomplete="off" /></label>
+            <label>Soyad<input name="lastName" maxlength="50" required autocomplete="off" /></label>
+        </div>
+        <label>Doğum tarihi <input type="date" name="birthDate" /></label>
+        <label>Biyografi<textarea name="biography" rows="4" placeholder="Oyuncunun hayatı ve kariyeri hakkında…"></textarea></label>
+        <p class="error" role="alert"></p>
+        <div class="actions">
+            <button type="button" class="secondary" data-close>Vazgeç</button>
+            <button type="submit" class="primary">Kaydet</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="actor-picker" aria-labelledby="picker-title">
+    <button type="button" class="dismiss" data-close><svg class="icon" aria-hidden="true"><use href="#close"/></svg><span class="visually-hidden">Kapat</span></button>
+    <h2 id="picker-title">Oyuncu seç</h2>
+    <button class="link" type="button" id="create-from-picker"><svg class="icon" aria-hidden="true"><use href="#add"/></svg>Yeni oyuncu oluştur</button>
+    <label class="search">
+        <svg class="icon" aria-hidden="true"><use href="#search"/></svg>
+        <span class="visually-hidden">Kayıtlı oyuncularda ara</span>
+        <input type="search" id="actor-query" autocomplete="off" placeholder="Ad veya soyad ara" />
+    </label>
+    <div id="actor-options"></div>
+    <div class="actions">
+        <button type="button" class="secondary" data-close>Vazgeç</button>
+        <button type="button" class="primary" id="apply-actors">Uygula</button>
+    </div>
+</dialog>

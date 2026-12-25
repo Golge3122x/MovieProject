@@ -58,6 +58,7 @@ function moviePreview(movie, showArrow = true) {
     const score = document.createElement("b");
     score.textContent = "★ " + movieScore(movie);
     details.append(score);
+    if (movie.isSeries) details.append(" · Dizi");
     const genres = catalog.genres(movie.movieID).slice(0, 2);
     if (genres.length) details.append(" · " + genres.map(c => c.categoryName).join(", "));
     summary.append(name, details);
@@ -111,6 +112,7 @@ function catalogHash(page) {
 function createMovieCatalog() {
     const list = find("#movie-list");
     const template = find("#movie-card");
+    const kind = find("#catalog-kind");
     const sort = find("#catalog-sort");
     const count = find("#catalog-count");
     const sortBy = {
@@ -122,7 +124,8 @@ function createMovieCatalog() {
     const pager = createPager(find("#movie-pages"), number => {
         location.hash = catalogHash(number);
     });
-    let previousSelection = "";
+    let previousSelection = "all:";
+    let previousFilter = null;
     let renderedPage;
     let movies = [];
     let showcaseIds = [];
@@ -153,21 +156,27 @@ function createMovieCatalog() {
 
     function filter() {
         const selected = [...activeCategories.keys()];
-        const key = selected.join(",");
-        if (key !== previousSelection) {
+        const key = kind.value + ":" + selected.join(",");
+        if (key !== previousSelection || previousFilter !== activeMovieFilter) {
             previousSelection = key;
+            previousFilter = activeMovieFilter;
             pager.setPage(1);
             renderedPage = null;
         }
         if (!busy && !error) {
             if (renderedPage === pager.page) return;
-            const matches = selected.length
-                ? movies.filter(movie => selected.some(id => links.get(movie.movieID)?.has(id)))
-                : movies;
+            const { actor, query } = activeMovieFilter || {};
+            let matches = movies;
+            if (kind.value !== "all") matches = matches.filter(movie => !!movie.isSeries === (kind.value === "series"));
+            if (actor) matches = matches.filter(movie => actor.roles.has(movie.movieID));
+            if (query) matches = rankedMatches(matches, movie => movie.movieName, query).items;
+            if (selected.length)
+                matches = matches.filter(movie => selected.some(id => links.get(movie.movieID)?.has(id)));
+            sort.querySelector('[value="catalog"]').textContent = query ? "En alakalı" : "Katalog sırası";
             const compare = sortBy[sort.value];
             const ordered = compare ? [...matches].sort(compare) : matches;
             list.replaceChildren(...pager.slice(ordered).map(card));
-            count.textContent = matches.length + " film";
+            count.textContent = matches.length + (kind.value === "series" ? " dizi" : kind.value === "movies" ? " film" : " içerik");
             renderedPage = pager.page;
             const address = catalogHash(pager.page);
             if (location.hash.startsWith("#filmler/") && location.hash !== address)
@@ -180,7 +189,7 @@ function createMovieCatalog() {
             find("#movie-pages").hidden = true;
         }
         find(".movie-empty p").textContent = busy ? "Filmler yükleniyor…" : error ||
-            (activeCategories.size ? "Seçilen kategorilerde film bulunamadı." : "Henüz film eklenmedi.");
+            (activeMovieFilter || activeCategories.size || kind.value !== "all" ? "Seçilen filtrelere uygun içerik bulunamadı." : "Henüz içerik eklenmedi.");
         find(".movie-empty [data-action=reload-movies]").hidden = !error;
     }
 
@@ -189,6 +198,12 @@ function createMovieCatalog() {
         item.querySelector("a").href = "#film/" + movie.movieID;
         item.querySelector("h3").textContent = movie.movieName;
         item.querySelector(".movie-score").textContent = movieScore(movie);
+        if (movie.isSeries) {
+            const badge = document.createElement("span");
+            badge.className = "series-badge";
+            badge.textContent = "Dizi";
+            item.querySelector(".poster").append(badge);
+        }
         item.querySelector(".movie-genres").textContent = genres(movie.movieID).map(c => c.categoryName).join(" · ");
         setPoster(item.querySelector(".poster"), movie, true);
         return item;
@@ -238,10 +253,11 @@ function createMovieCatalog() {
         }
     }
 
-    function askRemove(title, question, action) {
+    function askRemove(title, question, action, confirmText = "Sil") {
         removeAction = action;
         find("#remove-title").textContent = title;
         remove.querySelector(".question").textContent = question;
+        remove.querySelector("[type=submit]").textContent = confirmText;
         showError(remove);
         remove.showModal();
     }
@@ -249,6 +265,12 @@ function createMovieCatalog() {
     onSubmit(remove.querySelector("form"), async () => {
         await removeAction();
         remove.close();
+    });
+
+    kind.addEventListener("change", () => {
+        pager.setPage(1);
+        renderedPage = null;
+        filter();
     });
 
     sort.addEventListener("change", () => {

@@ -24,11 +24,20 @@ namespace Repository
         }
 
         #region ..: MOVIE ACTORS LIST :..
-        public async Task<IEnumerable<MovieActorsListDTO>> MovieActorsLIST()
+        public async Task<IEnumerable<MovieActorsListDTO>> MovieActorsLIST(int? movieID = null)
         {
             using (var con = new SqlConnection(_connectionString))
             {
-                return await con.QueryAsync<MovieActorsListDTO>(SP_MOVIEACTORS_LIST, commandType: CommandType.StoredProcedure);
+                if (movieID == null)
+                    return await con.QueryAsync<MovieActorsListDTO>(SP_MOVIEACTORS_LIST, commandType: CommandType.StoredProcedure);
+
+                return await con.QueryAsync<MovieActorsListDTO>("""
+                    SELECT ma.MovieID, ma.ActorID, ma.CharacterName,
+                           CONCAT(a.FirstName, ' ', a.LastName) AS FullName, a.PhotoPath
+                    FROM dbo.MovieActors ma JOIN dbo.Actors a ON a.ActorID = ma.ActorID
+                    WHERE ma.MovieID = @movieID
+                    ORDER BY a.FirstName, a.LastName, a.ActorID
+                    """, new { movieID });
             }
         }
         #endregion

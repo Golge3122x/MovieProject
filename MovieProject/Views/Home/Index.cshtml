@@ -10,13 +10,13 @@
         </button>
         <nav id="site-nav">
             <a href="#anasayfa" aria-current="page">Ana Sayfa</a>
-            <a href="#filmler">Filmler</a>
+            <a href="#filmler">Filmler ve diziler</a>
             <partial name="_MotionControl" />
             <button type="button" data-auth="register" class="menu-register">Kaydol</button>
         </nav>
         <div class="bar-actions">
             <button class="search-shortcut" type="button" data-action="search" aria-keyshortcuts="/" aria-haspopup="dialog" aria-controls="catalog-search">
-                <svg class="icon" aria-hidden="true"><use href="#search"/></svg><span>Film veya kategori ara</span><kbd aria-hidden="true">/</kbd>
+                <svg class="icon" aria-hidden="true"><use href="#search"/></svg><span>Film, dizi, oyuncu ara</span><kbd aria-hidden="true">/</kbd>
             </button>
             <a href="#yonetim/vitrin" id="admin-link" hidden>
                 <svg class="icon" aria-hidden="true"><use href="#shield"/></svg><span>Admin Paneli</span>
@@ -43,10 +43,19 @@
         <section class="wrap movies" id="filmler" aria-labelledby="movies-title">
             <div class="section-head">
                 <div class="catalog-heading">
-                    <h2 id="movies-title">Filmler</h2>
+                    <h2 id="movies-title">Filmler ve diziler</h2>
                     <p id="catalog-count" role="status"></p>
                 </div>
                 <div class="catalog-tools">
+                <label class="catalog-sort" id="kind-filter">
+                    <span class="visually-hidden">İçerik türü</span>
+                    <select id="catalog-kind">
+                        <option value="all">Tümü</option>
+                        <option value="movies">Filmler</option>
+                        <option value="series">Diziler</option>
+                    </select>
+                    <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
+                </label>
                 <label class="catalog-sort">
                     <svg class="icon" aria-hidden="true"><use href="#sort"/></svg>
                     <span class="visually-hidden">Filmleri sırala</span>
@@ -102,6 +111,21 @@
             </template>
         </section>
     </div>
+    <section id="search-directory" class="wrap" aria-labelledby="directory-title" hidden>
+        <div class="directory-heading">
+            <div class="catalog-heading">
+                <h1 id="directory-title"></h1>
+                <span id="directory-count" role="status"></span>
+            </div>
+            <label class="search">
+                <svg class="icon" aria-hidden="true"><use href="#search"/></svg>
+                <span class="visually-hidden">Sonuçlarda ara</span>
+                <input type="search" id="directory-query" maxlength="120" autocomplete="off" />
+            </label>
+        </div>
+        <div id="directory-results"></div>
+        <div id="directory-pages" class="page-buttons" role="group" aria-labelledby="directory-title" hidden></div>
+    </section>
     <partial name="_MovieDetail" />
     <partial name="_AdminPanel" />
 </main>
@@ -115,6 +139,7 @@
         <button class="dismiss" data-close><svg class="icon"><use href="#close"/></svg><span class="visually-hidden">Filtreleri kapat</span></button>
     </div>
     <div class="filter-content">
+        <div id="catalog-filter" hidden></div>
         <div class="heading-group">
             <h3 id="categories-title">Kategoriler</h3>
             <button class="secondary" data-action="random" disabled><svg class="icon" aria-hidden="true"><use href="#shuffle"/></svg>Rastgele seç</button>
@@ -146,11 +171,19 @@
 
 @section Styles {
     <link rel="stylesheet" href="~/css/movies.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/video.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/series.css" asp-append-version="true" />
 }
 
 @section Scripts {
     <script src="~/js/api.js" asp-append-version="true" defer></script>
+    <script src="~/js/player.js" asp-append-version="true" defer></script>
+    <script src="~/js/series.js" asp-append-version="true" defer></script>
+    <script src="~/js/admin-series.js" asp-append-version="true" defer></script>
+    <script src="~/js/admin-video.js" asp-append-version="true" defer></script>
     <script src="~/js/movies.js" asp-append-version="true" defer></script>
+    <script src="~/js/actors.js" asp-append-version="true" defer></script>
+    <script src="~/js/admin-actors.js" asp-append-version="true" defer></script>
     <script src="~/js/movie-detail.js" asp-append-version="true" defer></script>
     <script src="~/js/admin-movies.js" asp-append-version="true" defer></script>
     <script src="~/js/admin-categories.js" asp-append-version="true" defer></script>

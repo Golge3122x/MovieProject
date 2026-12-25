@@ -1,7 +1,7 @@
 <article id="movie-detail" hidden>
     <div class="wrap film-nav">
-        <a class="link" href="#filmler"><svg class="icon" aria-hidden="true"><use href="#right"/></svg>Filmlere dön</a>
-        <a class="link" id="manage-movies" href="#yonetim/filmler" hidden>Film yönetimi</a>
+        <a class="link" href="#filmler"><svg class="icon" aria-hidden="true"><use href="#right"/></svg>Kataloğa dön</a>
+        <a class="link" id="manage-movies" href="#yonetim/filmler" hidden>İçerik yönetimi</a>
     </div>
     <div class="wrap film-state" id="film-status" role="status"></div>
     <div id="film-content" hidden>
@@ -32,6 +32,9 @@
                         <span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 14h4V3H3zM7 13c3 2 5 5 5 9 5 0 3-6 3-7h4q3 0 2.5-3l-2-7q-.5-2-3-2H7"/></svg><b id="film-dislikes"></b> beğenmeme</span>
                     </div>
                     <div class="film-actions">
+                        <button type="button" class="primary" id="watch-film" aria-controls="film-player" hidden>
+                            <svg class="icon" aria-hidden="true"><use href="#play"/></svg><span>Filmi izle</span>
+                        </button>
                         <button type="button" class="primary" id="jump-comments">
                             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a9 9 0 0 1-9 9c-1.5 0-3-.35-4.3-1L3 21l1.5-4.6A9 9 0 1 1 21 11.5Z"/><path d="M8 10h8m-8 4h5"/></svg>
                             Yorumlar <span></span>
@@ -45,6 +48,53 @@
                 </div>
             </div>
         </div>
+        <section class="wrap" id="watch-area" hidden>
+            <div id="series-state" role="status" hidden></div>
+            <div class="watch-layout">
+                <div class="watch-main">
+                    <partial name="_Player"/>
+                    <div id="episode-info" hidden>
+                        <div class="episode-nav">
+                            <span id="episode-label"></span>
+                            <button type="button" id="episode-previous" class="secondary">
+                                <svg class="icon" aria-hidden="true"><use href="#right"/></svg>Önceki
+                            </button>
+                            <button type="button" id="episode-next" class="secondary">
+                                Sonraki bölüm<svg class="icon" aria-hidden="true"><use href="#right"/></svg>
+                            </button>
+                        </div>
+                        <h2></h2>
+                        <p id="episode-meta"></p>
+                        <p id="episode-description"></p>
+                    </div>
+                </div>
+                <aside id="series-pane" hidden>
+                    <div class="episode-heading">
+                        <h2>Bölümler</h2>
+                        <label><span class="visually-hidden">Sezon seç</span><select id="season-select"></select></label>
+                    </div>
+                    <div id="season-description" hidden></div>
+                    <div id="episode-list"></div>
+                    <label class="next-option"><input type="checkbox" id="auto-next" />Sonraki bölümü otomatik oynat</label>
+                </aside>
+            </div>
+        </section>
+        <section class="wrap film-cast" aria-labelledby="cast-title" hidden>
+            <div class="cast-heading">
+                <h2 id="cast-title">Oyuncular <span id="cast-count"></span></h2>
+                <div class="cast-controls" hidden>
+                    <button type="button" data-step="-1">
+                        <svg class="icon" aria-hidden="true"><use href="#right"/></svg>
+                        <span class="visually-hidden">Önceki oyuncular</span>
+                    </button>
+                    <button type="button" data-step="1">
+                        <svg class="icon" aria-hidden="true"><use href="#right"/></svg>
+                        <span class="visually-hidden">Sonraki oyuncular</span>
+                    </button>
+                </div>
+            </div>
+            <div id="cast-list"></div>
+        </section>
         <div class="wrap film-below">
             <section class="discussion">
                 <h2 tabindex="-1">Yorumlar <span id="comment-count"></span></h2>
@@ -90,3 +140,18 @@
         <img alt="" referrerpolicy="no-referrer" />
     </dialog>
 </article>
+<dialog id="actor-profile" aria-labelledby="actor-profile-name">
+    <button type="button" class="dismiss" data-close><svg class="icon" aria-hidden="true"><use href="#close"/></svg><span class="visually-hidden">Kapat</span></button>
+    <div class="profile-heading">
+        <span class="portrait"></span>
+        <div><h2 id="actor-profile-name"></h2><p id="actor-birth"></p></div>
+    </div>
+    <div class="actor-bio" role="status"></div>
+    <section id="actor-films" hidden>
+        <h3>Rol aldığı filmler</h3>
+        <div></div>
+        <button type="button" class="secondary" id="show-actor-films">
+            Tüm filmleri gör <span></span><svg class="icon" aria-hidden="true"><use href="#right"/></svg>
+        </button>
+    </section>
+</dialog>

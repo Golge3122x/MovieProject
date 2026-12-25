@@ -14,7 +14,12 @@ namespace Core.IService
         Task<bool> SaveShowcase(int[] movieIds, int[] previousIds, int activeUserID);
         Task<MovieDTO> MovieSELECT(int movieID);
         Task<bool> IsPosterInUse(string photoPath);
-        Task<ResultDTO> MovieSAVE(int movieID, string movieName, string description, string photoPath, decimal movieIMDBPoint, int activeUserID, int[]? categoryIDs = null);
-        Task<ResultDTO> MovieDELETE(int movieID, int activeUserID);
+        Task<MovieVideoDTO?> MovieVideo(int movieID);
+        Task<IEnumerable<MovieVideoDTO>> PendingVideos(int activeUserID);
+        Task<MovieVideoDTO?> PrepareVideo(int movieID, string previousPath, string path, int activeUserID);
+        Task<MovieVideoDTO?> PublishVideo(int movieID, string expectedPath, int activeUserID);
+        Task<MovieSaveResult> MovieSAVE(int movieID, string movieName, string description, string photoPath, string videoPath, decimal movieIMDBPoint, int activeUserID, int[]? categoryIDs = null, MovieRoleDTO[]? cast = null, bool? isSeries = null, MovieTypeChange? typeChange = null);
+        Task<string?> DeleteVideo(int? movieID, int? episodeID, string expectedPath, int activeUserID, bool pending);
+        Task<MovieSaveResult> MovieDELETE(int movieID, int activeUserID);
     }
 }

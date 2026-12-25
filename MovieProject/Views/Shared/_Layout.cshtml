@@ -21,6 +21,7 @@
     @if (ViewData["HideFooter"] is not true)
     {
         <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+        <link rel="stylesheet" href="~/css/actors.css" asp-append-version="true" />
     }
     <script src="~/js/motion.js" asp-append-version="true"></script>
 </head>
@@ -30,7 +31,6 @@
     @if (ViewData["HideFooter"] is not true)
     {
         <partial name="_Footer" />
-        <script src="~/js/night-express.js" asp-append-version="true" defer></script>
         <script src="~/js/short-film.js" asp-append-version="true" defer></script>
     }
     @await RenderSectionAsync("Scripts", required: false)

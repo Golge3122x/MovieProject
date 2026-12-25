@@ -1,0 +1,235 @@
+/* Portre kutusu fotoğraf yüklenmeden önce de aynı alanı kaplar. */
+.portrait {
+    display: inline-grid;
+    place-items: center;
+    position: relative;
+    flex: none;
+    width: var(--size, 50px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    overflow: hidden;
+    background: radial-gradient(circle at 38% 18%, #504031, #231d19);
+    box-shadow: inset 0 0 0 1px #f6c47d36;
+    color: var(--bright);
+    font-weight: 650;
+    font-size: calc(var(--size, 50px) * .3);
+    letter-spacing: -.04em;
+}
+.portrait[data-tone="1"] { background: linear-gradient(145deg, #334856, #172431); color: #bbd8f7; box-shadow: inset 0 0 0 1px #95bbd636; }
+.portrait[data-tone="2"] { background: linear-gradient(145deg, #4c3645, #241b24); color: #efb9ca; box-shadow: inset 0 0 0 1px #eab1cd36; }
+.portrait[data-tone="3"] { background: linear-gradient(145deg, #304947, #172624); color: #a9dfd1; box-shadow: inset 0 0 0 1px #a7e6dc36; }
+.portrait img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 32%;
+}
+.portrait .icon { width: 42%; height: 42%; }
+.cast-heading, .cast-controls, .profile-heading, #actor-films a,
+.actor-summary, .actor-tools, .actor-tools button, .portrait-picker, #choose-portrait {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.cast-heading { justify-content: space-between; }
+.cast-heading h2 { font-size: clamp(1.26rem, 1.8vw, 1.6rem); letter-spacing: -.035em; }
+.cast-heading h2 span, .cast-heading h3 span {
+    font-size: .88rem;
+    color: var(--muted);
+    margin-left: 6px;
+    font-weight: 550;
+    letter-spacing: 0;
+}
+.film-cast { max-width: 1280px; border-top: 1px solid var(--line); padding-block: 24px 12px; }
+.cast-controls { gap: 8px; }
+.cast-controls button, #role-list button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    color: var(--foreground);
+}
+.cast-controls button:not(:disabled):hover { background: var(--control); color: var(--bright); }
+.cast-controls [data-step="-1"] .icon { transform: rotate(180deg); }
+.cast-controls button:disabled { opacity: .39; }
+#cast-list {
+    --columns: 8;
+    --gap: clamp(12px, 1.6vw, 25px);
+    display: flex;
+    gap: var(--gap);
+    padding-block: 16px 8px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    color: var(--muted);
+}
+#cast-list button[aria-haspopup] {
+    --size: clamp(88px, 7.9vw, 118px);
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 calc((100% + var(--gap)) / var(--columns) - var(--gap));
+    min-width: 0;
+    font-size: .84rem;
+    gap: 4px;
+    align-items: center;
+    text-align: center;
+    border-radius: 9px;
+    scroll-snap-align: start;
+    outline-offset: -2px;
+    padding: 5px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+#cast-list .portrait { max-width: 100%; margin-bottom: 9px; outline: 2px solid transparent; outline-offset: 3px; transition: outline-color .18s; }
+#cast-list button:is(:hover, :focus-visible) .portrait { outline-color: var(--accent); }
+#cast-list strong { color: var(--foreground); font-size: .96rem; font-weight: 670; }
+#cast-list span:not(.portrait) { color: var(--muted); }
+#actor-profile, #actor-editor, #actor-picker {
+    width: min(550px, 100% - 26px);
+    padding: clamp(18px, 3.5vw, 30px);
+    overflow-wrap: anywhere;
+    overscroll-behavior: contain;
+}
+.profile-heading { --size: 100px; gap: 22px; padding-right: 12px; }
+#actor-profile-name { letter-spacing: -.035em; line-height: 1.24; }
+#actor-birth { color: var(--muted); font-size: .87rem; margin-top: 8px; }
+.actor-bio { color: #d3d6dd; white-space: pre-line; font-size: .96rem; line-height: 1.75; margin-top: 22px; }
+#actor-films { border-top: 1px solid var(--line); margin-top: 22px; padding-top: 19px; }
+#actor-films h3 { font-size: 1rem; margin-bottom: 9px; }
+#actor-films a { padding: 9px 6px; border-radius: 5px; }
+#actor-films a:hover { background: var(--control); }
+#actor-films .poster { width: 37px; flex: none; border-radius: 3px; }
+#actor-films .cover-art strong { display: none; }
+#actor-films a > .icon { color: var(--muted); width: 17px; }
+#show-actor-films { width: 100%; gap: 6px; margin-top: 14px; }
+#show-actor-films span { color: var(--muted); font-weight: 500; }
+#show-actor-films .icon { margin-left: 6px; width: 17px; color: var(--accent); }
+
+/* Oyuncu arşivi */
+#new-actor { margin-left: auto; }
+#actor-directory { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 272px), 1fr)); gap: 16px; }
+.actor-card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.actor-card:focus-within, .actor-card:hover { border-color: #516175; }
+.actor-summary {
+    --size: 68px;
+    width: 100%;
+    gap: 15px;
+    text-align: left;
+    padding: 20px 17px;
+    min-height: 108px;
+    outline-offset: -3px;
+}
+.actor-summary strong { display: block; font-size: 1.03rem; overflow-wrap: anywhere; line-height: 1.4; }
+.actor-summary:hover strong { color: var(--bright); }
+.actor-summary small, #choose-portrait small { display: block; color: var(--muted); font-size: .82rem; margin-top: 5px; }
+.actor-tools { border-top: 1px solid var(--line); gap: 0; }
+.actor-tools button { flex: 1; justify-content: center; min-height: 44px; gap: 8px; font-size: .85rem; color: #b1d1f6; font-weight: 640; outline-offset: -3px; }
+.actor-tools button:hover { background: var(--control); }
+.actor-tools .delete-actor { color: #ffa49a; border-left: 1px solid var(--line); }
+.actor-tools .delete-actor:hover { background: #3d242a; }
+.actor-tools .icon { width: 16px; }
+#actor-status:not(:empty) {
+    background: linear-gradient(105deg, #161e28 46%, #171d26d9), url("../images/admin-film.svg") right center / auto 100% no-repeat;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    padding: clamp(26px, 4vw, 62px) 20px;
+    text-align: center;
+    line-height: 1.75;
+    color: #c9d2df;
+    text-wrap: balance;
+}
+#actor-status .link, .actor-bio .link, #role-note .link { margin-left: 10px; }
+.actor-names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.portrait-picker { background: #10151d; padding: 14px; border: 1px dashed #465467; border-radius: 10px; }
+#choose-portrait { --size: 86px; text-align: left; gap: 16px; flex: 1; }
+#choose-portrait strong { color: var(--bright); font-size: .93rem; }
+#choose-portrait:hover .portrait { outline: 2px solid var(--accent); outline-offset: 3px; }
+#remove-portrait { font-size: .85rem; color: #ffaca1; min-height: 44px; }
+#actor-form textarea { background: var(--bg); width: 100%; border: 1px solid var(--border); border-radius: 6px; resize: vertical; padding: 10px 13px; font: inherit; font-weight: 450; font-size: .95rem; color: white; line-height: 1.6; }
+#actor-form textarea:focus { outline: none; border-color: var(--accent); }
+
+/* Film formundaki roller ve seçim penceresi */
+.cast-editor { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 15px; min-width: 0; }
+.cast-editor h3 { font-size: 1rem; }
+#pick-actors { padding-inline: 14px; min-height: 44px; color: var(--bright); gap: 7px; }
+#pick-actors .icon { width: 17px; }
+#role-note { font-size: .86rem; color: var(--muted); line-height: 1.55; }
+#role-note:not(:empty) { margin-top: 8px; }
+#role-list > div {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) minmax(150px, 45%) auto;
+    align-items: center;
+    gap: 12px;
+    padding-block: 10px;
+}
+#role-list > div + div { border-top: 1px solid var(--line); }
+#role-list strong { overflow-wrap: anywhere; font-size: .94rem; }
+#role-list label { font-size: 0; gap: 0; }
+#role-list label input { font-size: .9rem; font-weight: 450; }
+#role-list button { border: 0; color: #ffa49a; }
+#role-list button:hover { background: #482c2e; }
+#create-from-picker { display: flex; align-items: center; min-height: 44px; gap: 6px; color: var(--bright); font-size: .9rem; }
+#actor-picker .search { width: 100%; border-radius: 6px; background: var(--bg); border: 1px solid var(--border); height: 46px; display: flex; }
+#actor-picker .search:focus-within { border-color: var(--accent); }
+#actor-picker #actor-query { border: 0; box-shadow: none; background: transparent; height: 42px; padding: 0; }
+#actor-options {
+    margin-block: 14px 19px;
+    min-height: 80px;
+    max-height: min(44dvh, 380px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    color: var(--muted);
+    font-size: .92rem;
+    line-height: 1.65;
+}
+#actor-options .link { width: 100%; min-height: 44px; }
+#actor-options label { --size: 46px; display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 6px; font-size: .94rem; cursor: pointer; }
+#actor-options label:hover { background: var(--control); }
+#actor-options label:has(:checked) { color: var(--bright); background: #e9b76f10; }
+#actor-options label:focus-within { outline: 2px solid var(--accent); outline-offset: -2px; }
+#actor-options input { accent-color: var(--accent); margin-left: auto; width: 19px; height: 19px; cursor: pointer; flex: none; }
+@media (max-width: 1200px) { #cast-list { --columns: 7; } }
+@media (max-width: 1000px) { #cast-list { --columns: 6; } }
+@media (max-width: 850px) { #cast-list { --columns: 5; } }
+@media (max-width: 700px) { #cast-list { --columns: 4; } }
+@media (max-width: 500px) { #cast-list { --columns: 3; } }
+@media (max-width: 825px) {
+    #admin .panel-links a span { display: none; }
+    #admin .panel-links a { padding-inline: 5px; gap: 6px; flex: auto; }
+}
+@media (max-width: 700px) {
+    #admin .panel-links a .icon { display: none; }
+    .film-cast { padding-block: 16px 4px; }
+    #cast-list button[aria-haspopup] { --size: 78px; font-size: .8rem; }
+    #cast-list strong { font-size: .88rem; }
+    .profile-heading { --size: 74px; gap: 14px; }
+    #actor-profile-name { font-size: 1.28rem; }
+    #actor-birth { font-size: .78rem; line-height: 1.6; }
+    #actor-form textarea, #actor-form input, #movie-form #role-list input, #actor-picker #actor-query { font-size: 1rem; }
+    #admin #actors-panel .panel-tools .search { flex: 1; min-width: 125px; }
+    .actor-summary { --size: 57px; min-height: 0; padding: 13px; }
+    #actor-directory { gap: 11px; }
+}
+@media (max-width: 510px) {
+    #admin .panel-links { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    #admin .panel-links a { min-width: 0; flex-direction: column; align-items: center; padding: 8px 0; gap: 5px; font-size: clamp(.64rem, 2.9vw, .81rem); letter-spacing: -.015em; }
+    #admin .panel-links a .icon { display: block; height: 19px; }
+    .actor-names { gap: 10px; }
+    .portrait-picker { flex-wrap: wrap; padding: 8px 11px; gap: 4px; }
+    #choose-portrait { --size: 62px; gap: 10px; min-width: 165px; }
+    #choose-portrait small { font-size: .76rem; }
+    #pick-actors { padding-inline: 9px; font-size: .82rem; }
+    .cast-heading { gap: 6px; flex-wrap: wrap; }
+    #role-list > div { --size: 42px; gap: 6px 10px; grid-template-columns: auto minmax(0, 1fr) auto; }
+    #role-list label { grid-row: 2; grid-column: 1 / -1; }
+    #role-list button { grid-row: 1; grid-column: 3; }
+}
+@media (max-width: 370px) {
+    #admin .panel-links { grid-template-columns: .8fr 1.1fr .8fr 1.1fr 1.1fr; }
+    #admin .panel-links a { font-size: .625rem; }
+}

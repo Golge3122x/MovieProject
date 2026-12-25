@@ -25,8 +25,13 @@ function createMoviePanel() {
     const clear = find("#clear-poster");
     const note = find("#poster-note");
     const defaultNote = note.textContent;
+    const videos = createAdminVideo();
+    const series = createAdminSeries(videos);
+    const type = find("#content-type");
+    const warning = find("#type-warning");
     const date = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium" });
     let movieID;
+    let original;
     let previewTimer;
     let previewUrl;
 
@@ -37,15 +42,24 @@ function createMoviePanel() {
         setPoster(item.querySelector(".poster"), movie, true);
         title.querySelector("strong").textContent = movie.movieName;
         title.querySelector("span").textContent = catalog.genres(movie.movieID).map(c => c.categoryName).join(" · ") || "Kategori seçilmedi";
+        if (movie.isSeries) {
+            title.querySelector("span").prepend("Dizi · ");
+            const manage = item.querySelector(".series-edit");
+            manage.hidden = false;
+            manage.addEventListener("click", () => series.open(movie));
+        }
         item.querySelector(".row-score").textContent = movieScore(movie);
         const time = item.querySelector("time");
         time.dateTime = movie.createDate;
         time.textContent = date.format(new Date(movie.createDate));
         item.querySelector(".movie-edit").addEventListener("click", () => openEditor(movie));
         item.querySelector(".movie-delete").addEventListener("click", () => {
-            catalog.askRemove("Filmi sil", "“" + movie.movieName + "” filmi, yorumları ve kategori bağlantıları kalıcı olarak silinecek.", async () => {
+            const details = movie.isSeries ? " dizisi, tüm sezonları, bölümleri, videoları ve yorumları silinecek." :
+                " filmi, yorumları, kategori ve oyuncu bağlantıları silinecek. Oyuncu profilleri korunacak.";
+            catalog.askRemove(movie.isSeries ? "Diziyi sil" : "Filmi sil", "“" + movie.movieName + "”" + details, async () => {
                 await movieApi.deleteMovie(session.accessToken, movie.movieID);
-                notify("Film silindi.");
+                videos.forgetMovie(movie.movieID);
+                notify(movie.isSeries ? "Dizi silindi." : "Film silindi.");
                 await catalog.load();
             });
         });
@@ -54,12 +68,15 @@ function createMoviePanel() {
 
     function render() {
         if (panel.hidden || !session?.admin) {
+            videos.leave();
+            series.close();
             if (dialog.open) dialog.close();
             return;
         }
         const busy = catalog.busy || loading;
         const error = catalog.error || loadError;
         add.disabled = busy || !!error;
+        if (!catalog.busy) videos.restore();
         const query = searchKey(search.value);
         const matches = catalog.movies.filter(movie => searchKey(movie.movieName).includes(query) ||
             catalog.genres(movie.movieID).some(c => searchKey(c.categoryName).includes(query)));
@@ -142,11 +159,34 @@ function createMoviePanel() {
             onlySelected && !total ? "Henüz kategori seçmedin." : "Eşleşen kategori bulunamadı.";
     }
 
+    function changeType() {
+        const isSeries = form.elements.type.value === "series";
+        const changing = original && original.isSeries !== isSeries;
+        if (warning) {
+            warning.hidden = !changing;
+            warning.textContent = !changing ? "" : isSeries
+                ? "Diziye dönüştürürsen mevcut film videosu silinir. Sezonları ve bölümleri kayıttan sonra ekleyebilirsin."
+                : "Filme dönüştürürsen tüm sezonlar, bölümler ve bunlara ait videolar ile kapaklar silinir.";
+        }
+        find("#content-name").textContent = isSeries ? "Dizi adı" : "Film adı";
+        find("#video-field").hidden = isSeries;
+        find("#series-note").hidden = !isSeries;
+        find("#movie-editor-title").textContent = movieID === -1 ? "İçerik ekle" :
+            changing ? (isSeries ? "Filmi diziye dönüştür" : "Diziyi filme dönüştür") :
+            isSeries ? "Diziyi düzenle" : "Filmi düzenle";
+    }
+    type.addEventListener("change", changeType);
+
     function openEditor(movie) {
         if (!session?.admin || add.disabled) return;
         movieID = movie?.movieID ?? -1;
-        find("#movie-editor-title").textContent = movie ? "Filmi düzenle" : "Film ekle";
+        original = movie;
+        actorsPanel.loadRoles(movieID);
         form.reset();
+        type.hidden = !!movie && !warning;
+        form.elements.type.value = movie?.isSeries ? "series" : "movie";
+        changeType();
+        videos.open(movie?.isSeries ? null : movie);
         releaseFile();
         showAddress(false);
         chosenOnly.setAttribute("aria-pressed", "false");
@@ -175,32 +215,85 @@ function createMoviePanel() {
         form.elements.movieName.focus();
     }
 
+    async function confirmChange(movie, save) {
+        const name = original.movieName;
+        const toSeries = movie.isSeries;
+        const label = toSeries ? "Diziye dönüştür" : "Filme dönüştür";
+        let details;
+        if (toSeries) {
+            const current = await movieApi.videoStatus(session.accessToken, movie.movieID);
+            const pendingVideoPath = current.isPublished ? null : current.videoPath || null;
+            movie.typeChange = { videoPath: current.publishedVideoPath ?? "", pendingVideoPath };
+            details = pendingVideoPath && current.publishedVideoPath
+                ? "Yayındaki video ve onay bekleyen sürüm tüm kaliteleriyle kalıcı olarak silinecek."
+                : current.videoPath ? "Film videosu tüm kaliteleriyle kalıcı olarak silinecek."
+                : "Diziye sezon ve bölüm ekleyebileceksin.";
+        } else {
+            const seasons = await movieApi.seasons(movie.movieID, session.accessToken);
+            const episodes = seasons.flatMap(s => s.episodes);
+            movie.typeChange = {
+                seasonIDs: seasons.map(s => s.seasonID),
+                episodeVideos: Object.fromEntries(episodes.map(e => [e.episodeID, e.videoPath ?? null]))
+            };
+            const count = episodes.filter(e => e.videoPath).length;
+            details = seasons.length
+                ? seasons.length + " sezon, " + episodes.length + " bölüm ve " + count +
+                    " video kalıcı olarak silinecek. Taslaklar ve bölüm kapakları buna dahil."
+                : "Film için tek bir video kullanabileceksin.";
+        }
+        if (!dialog.open || movieID !== movie.movieID || !session?.admin) return;
+        const target = toSeries ? "diziye" : "filme";
+        catalog.askRemove(label, "“" + name + "” " + target + " dönüştürülecek. " + details +
+            " Devam eden video hazırlıkları iptal edilecek. Yorumlar ve içerik bilgileri korunacak.",
+            save, label);
+    }
+
     onSubmit(form, async data => {
         if (!session?.admin) return;
         const movie = {
             movieID,
+            isSeries: form.elements.type.value === "series",
             movieName: data.get("movieName").trim(),
             movieIMDBPoint: Number(data.get("movieIMDBPoint")),
             photoPath: data.get("photoPath").trim(),
             description: data.get("description").trim(),
+            cast: actorsPanel.getRoles(),
             categoryIDs: data.getAll("categoryIDs").map(Number)
         };
+        const video = movie.isSeries ? null : videos.selected();
+        const poster = file.files[0];
+        const save = () => saveMovie(movie, poster, video);
+        if (original && original.isSeries !== movie.isSeries) return confirmChange(movie, save);
+        await save();
+    });
+
+    async function saveMovie(movie, poster, video) {
         const save = form.querySelector("[type=submit]");
+        let savedID;
         save.textContent = "Kaydediliyor…";
         try {
-            await movieApi.saveMovie(session.accessToken, movie, file.files[0]);
+            const saved = await movieApi.saveMovie(session.accessToken, movie, poster);
+            savedID = saved.result;
+            if (movie.typeChange) {
+                if (movie.isSeries) videos.forget(savedID);
+                else for (const id of Object.keys(movie.typeChange.episodeVideos)) videos.forget("episode:" + id);
+            }
+            if (video) videos.start(savedID, movie.movieName, video);
         } finally {
             save.textContent = "Kaydet";
         }
         dialog.close();
-        notify(movie.movieID === -1 ? "Film eklendi." : "Film güncellendi.");
+        notify(movie.typeChange ? (movie.isSeries ? "Diziye dönüştürüldü." : "Filme dönüştürüldü.") :
+            (movie.isSeries ? "Dizi" : "Film") + (movie.movieID === -1 ? " eklendi." : " güncellendi."));
         search.value = "";
         if (movie.movieID === -1) {
             sort.value = "latest";
             pager.setPage(1);
         }
         await catalog.load();
-    });
+        if (movie.isSeries && (movie.movieID === -1 || movie.typeChange) && !panel.hidden && session?.admin)
+            series.open({ ...movie, movieID: savedID });
+    }
 
     add.addEventListener("click", () => openEditor());
     function resetPage() {
@@ -266,6 +359,7 @@ function createMoviePanel() {
         preview();
     });
     dialog.addEventListener("close", () => {
+        videos.close();
         clearTimeout(previewTimer);
         releaseFile();
     });

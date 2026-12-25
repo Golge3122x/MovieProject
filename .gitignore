@@ -364,3 +364,5 @@ FodyWeavers.xsd
 
 # Film kapak fotoğrafları
 /MovieAPI/App_Data/Posters/
+/MovieAPI/App_Data/Tools/
+/MovieAPI/App_Data/Videos/

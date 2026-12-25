@@ -19,6 +19,8 @@ function createFilmPage() {
     const more = find("#expand-description");
     const addressField = find("#film-url");
     const jumpCount = find("#jump-comments span");
+    const player = createPlayer();
+    const series = createSeriesView(player);
     const date = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "short", year: "numeric" });
     let movieID = 0;
     let comments = [];
@@ -40,6 +42,7 @@ function createFilmPage() {
     }
 
     function refreshCatalog() {
+        filmCast.refreshFilms();
         if (!movieID) return;
         const aside = page.querySelector(".film-suggestions");
         const suggestions = catalog.suggestions(movieID);
@@ -63,7 +66,7 @@ function createFilmPage() {
             const chip = document.createElement("button");
             chip.textContent = category.categoryName;
             chip.addEventListener("click", () => {
-                clearCategories();
+                resetFilters();
                 toggleCategory(category.categoryID);
                 showMovies();
             });
@@ -71,7 +74,9 @@ function createFilmPage() {
         }
     }
 
-    function renderFilm(movie) {
+    function renderFilm(movie, episodeID) {
+        page.querySelector(".film-info h2").textContent = movie.isSeries ? "Dizi özeti" : "Film özeti";
+        series.show(movie, episodeID);
         heading.textContent = movie.movieName;
         document.title = movie.movieName + " · MovieProject";
         coverButton.hidden = true;
@@ -88,7 +93,7 @@ function createFilmPage() {
         find(".film-rating b").textContent = movieScore(movie);
         find("#film-likes").textContent = movie.likeCount;
         find("#film-dislikes").textContent = movie.dislikeCount;
-        description.textContent = movie.description?.trim() || "Bu film için henüz özet eklenmedi.";
+        description.textContent = movie.description?.trim() || "Henüz özet eklenmedi.";
         expandDescription(false);
         refreshCatalog();
         status.hidden = true;
@@ -169,8 +174,10 @@ function createFilmPage() {
         if (comments.length) renderComments();
     }
 
-    async function show(id) {
+    async function show(id, episodeID = 0) {
+        series.close();
         if (coverDialog.open) coverDialog.close();
+        filmCast.show(id);
         addressField.hidden = true;
         const request = ++revision;
         ++commentRevision;
@@ -185,10 +192,10 @@ function createFilmPage() {
         try {
             const movie = await movieApi.movie(id);
             if (request !== revision) return;
-            renderFilm(movie);
+            renderFilm(movie, episodeID);
             loadComments();
         } catch (error) {
-            if (request === revision) retry(status, "Film açılamadı. " + error.message, () => show(id));
+            if (request === revision) retry(status, "İçerik açılamadı. " + error.message, () => show(id, episodeID));
         }
     }
 

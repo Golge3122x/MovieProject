@@ -16,9 +16,9 @@ namespace Service
         {
             _movieActorsRepository = movieActorsRepository;
         }
-        public async Task<IEnumerable<MovieActorsListDTO>> MovieActorsLIST()
+        public async Task<IEnumerable<MovieActorsListDTO>> MovieActorsLIST(int? movieID = null)
         {
-            return await _movieActorsRepository.MovieActorsLIST();
+            return await _movieActorsRepository.MovieActorsLIST(movieID);
         }
         public async Task<MovieActorsDTO> MovieActorsSELECT(int actorID, int movieID)
         {

@@ -25,9 +25,9 @@ namespace Service
             return await _actorRepository.ActorSELECT(actorID);
         }
         public async Task<ResultDTO> ActorSAVE(int activeUserID, int actorID, string firstName, string lastName, string biography,
-                                               DateOnly birthDay, string photoPath)
+                                               DateOnly? birthDate, string photoPath)
         {
-            return await _actorRepository.ActorSAVE(activeUserID, actorID, firstName, lastName, biography, birthDay, photoPath);
+            return await _actorRepository.ActorSAVE(activeUserID, actorID, firstName, lastName, biography, birthDate, photoPath);
         }
         public async Task<ResultDTO> ActorDELETE(int activeUserID, int actorID)
         {

@@ -1,5 +1,7 @@
+@inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider FileVersions
 @{
     var home = ViewContext.RouteData.Values["action"] as string == "Index" ? "" : Url.Content("~/");
+    var shortFilm = FileVersions.AddFileVersionToPath(Context.Request.PathBase, Url.Content("~/videos/gece-ekspresi.mp4"));
 }
 <footer class="cinema-footer">
     <div class="wrap">
@@ -19,7 +21,8 @@
                 <span class="projection" aria-hidden="true">
                     <span class="finale">İyi seyirler!</span>
                     <span class="film-title">Gece Ekspresi</span>
-                    <canvas width="960" height="480"></canvas>
+                    <video width="768" height="384" muted playsinline preload="none" disablepictureinpicture
+                           data-src="@shortFilm"></video>
                 </span>
                 <partial name="_Projector" />
             </button>

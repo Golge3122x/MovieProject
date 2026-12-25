@@ -11,7 +11,7 @@ namespace Core.IRepository
     {
         Task<IEnumerable<ActorListDTO>> ActorLIST();
         Task<ActorDTO> ActorSELECT(int actorID);
-        Task<ResultDTO> ActorSAVE(int activeUserID, int actorID, string firstName, string lastName, string biography, DateOnly birthDay, string photoPath);
+        Task<ResultDTO> ActorSAVE(int activeUserID, int actorID, string firstName, string lastName, string biography, DateOnly? birthDate, string photoPath);
         Task<ResultDTO> ActorDELETE(int activeUserID, int actorID);
 
     }

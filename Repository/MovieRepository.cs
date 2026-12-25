@@ -44,53 +44,145 @@ namespace Repository
             }
         }
 
-        public async Task<ResultDTO> MovieSAVE(int movieID, string movieName, string description, string photoPath, decimal movieIMDBPoint, int activeUserID, int[]? categoryIDs = null)
+        public async Task<MovieSaveResult> MovieSAVE(int movieID, string movieName, string description, string photoPath, string videoPath, decimal movieIMDBPoint, int activeUserID, int[]? categoryIDs = null, MovieRoleDTO[]? cast = null, bool? isSeries = null, MovieTypeChange? typeChange = null)
         {
             using (var con = new SqlConnection(_connectionString))
             {
+                await con.OpenAsync();
+                // İç prosedürler hata durumunda bu isimle ROLLBACK yapıyor.
+                using var transaction = con.BeginTransaction("Transaction1");
                 var parameters = new
                 {
                     MovieID = movieID,
                     MovieName = movieName,
                     Description = description,
                     PhotoPath = photoPath,
+                    VideoPath = videoPath,
+                    IsSeries = isSeries,
+                    ConfirmTypeChange = typeChange != null,
                     MovieIMDBPoint = movieIMDBPoint,
                     ActiveUserID = activeUserID
                 };
-                // Kategori göndermeyen istemcilerin mevcut bağlantılarını koru.
-                if (categoryIDs == null)
-                    return await con.QueryFirstAsync<ResultDTO>(SP_MOVIE_SAVE, parameters, commandType: CommandType.StoredProcedure);
-
-                await con.OpenAsync();
-                // İç prosedürler hata durumunda bu isimle ROLLBACK yapıyor.
-                using var transaction = con.BeginTransaction("Transaction1");
-                var saved = await con.QuerySingleAsync<ResultDTO>(SP_MOVIE_SAVE, parameters, transaction,
-                    commandType: CommandType.StoredProcedure);
-                var current = await con.QueryAsync<int>(
-                    "SELECT CategoryID FROM dbo.MovieCategories WITH (UPDLOCK, HOLDLOCK) WHERE MovieID = @MovieID",
-                    new { MovieID = saved.Result }, transaction);
-
-                foreach (var id in current.Except(categoryIDs))
-                    await con.ExecuteAsync("dbo.spMovieCategoriesDELETE",
-                        new { MovieID = saved.Result, CategoryID = id, ActiveUserID = activeUserID },
-                        transaction, commandType: CommandType.StoredProcedure);
-
-                foreach (var id in categoryIDs.Except(current))
-                    await con.ExecuteAsync("dbo.spMovieCategoriesSAVE",
-                        new { MovieID = saved.Result, CategoryID = id, ActiveUserID = activeUserID,
-                            IsNew = true, OldMovieID = -1, OldCategoryID = -1 },
-                        transaction, commandType: CommandType.StoredProcedure);
-
+                // Gönderilmeyen alanlara dokunma. Boş dizi ilgili bağlantıları temizler.
+                MovieSaveResult saved;
+                using (var result = await con.QueryMultipleAsync(SP_MOVIE_SAVE, parameters, transaction,
+                    commandType: CommandType.StoredProcedure))
+                {
+                    saved = await result.ReadSingleAsync<MovieSaveResult>();
+                    if (typeChange != null)
+                    {
+                        saved.Removed = (await result.ReadAsync<RemovedMedia>()).ToArray();
+                        // Onaydan sonra yeni bir video/bölüm eklendiyse tüm değişikliği geri al.
+                        if (!typeChange.Matches(isSeries == true, saved.Removed))
+                            throw new DBConcurrencyException("Videolar veya bölümler değişti. Kaydı yeniden açıp kontrol edin.");
+                    }
+                }
+                if (cast != null)
+                    await SaveCast(con, transaction, saved.Result, activeUserID, cast);
+                if (categoryIDs != null)
+                    await SaveCategories(con, transaction, saved.Result, activeUserID, categoryIDs);
                 await transaction.CommitAsync();
                 return saved;
             }
+        }
+
+        public async Task<string?> DeleteVideo(int? movieID, int? episodeID, string expectedPath, int activeUserID, bool pending)
+        {
+            using var con = new SqlConnection(_connectionString);
+            return await con.QuerySingleOrDefaultAsync<string>("dbo.spVideoDELETE",
+                new { MovieID = movieID, EpisodeID = episodeID, ExpectedPath = expectedPath, ActiveUserID = activeUserID,
+                    Pending = pending }, commandType: CommandType.StoredProcedure);
+        }
+
+        public async Task<MovieVideoDTO?> MovieVideo(int movieID)
+        {
+            using var con = new SqlConnection(_connectionString);
+            return await con.QuerySingleOrDefaultAsync<MovieVideoDTO>(
+                "SELECT MovieID, VideoPath, PendingVideoPath FROM dbo.Movies WHERE MovieID = @movieID AND IsSeries = 0",
+                new { movieID });
+        }
+
+        public async Task<IEnumerable<MovieVideoDTO>> PendingVideos(int activeUserID)
+        {
+            using var con = new SqlConnection(_connectionString);
+            return await con.QueryAsync<MovieVideoDTO>("""
+                SELECT MovieID, MovieName, VideoPath, PendingVideoPath FROM dbo.Movies
+                WHERE IsSeries = 0 AND PendingVideoPath IS NOT NULL
+                AND EXISTS (SELECT 1 FROM dbo.Users WHERE UserID = @activeUserID AND Active = 1 AND RoleID = 1);
+                """, new { activeUserID });
+        }
+
+        public async Task<MovieVideoDTO?> PrepareVideo(int movieID, string previousPath, string path, int activeUserID)
+        {
+            using var con = new SqlConnection(_connectionString);
+            // Yeniden başlatılan iş kendi dosyalarını silmesin. Sadece eski taslak kaldırılabilir.
+            return await con.QuerySingleOrDefaultAsync<MovieVideoDTO>("""
+                IF EXISTS (SELECT 1 FROM dbo.Movies WHERE MovieID = @movieID AND (VideoPath = @path OR PendingVideoPath = @path))
+                    SELECT @movieID AS MovieID;
+                ELSE
+                    UPDATE dbo.Movies SET PendingVideoPath = @path
+                    OUTPUT inserted.MovieID, deleted.PendingVideoPath
+                    WHERE MovieID = @movieID AND IsSeries = 0 AND COALESCE(PendingVideoPath, VideoPath, N'') = @previousPath
+                    AND EXISTS (SELECT 1 FROM dbo.Users WHERE UserID = @activeUserID AND Active = 1 AND RoleID = 1);
+                """, new { movieID, previousPath, path, activeUserID });
+        }
+
+        public async Task<MovieVideoDTO?> PublishVideo(int movieID, string expectedPath, int activeUserID)
+        {
+            using var con = new SqlConnection(_connectionString);
+            return await con.QuerySingleOrDefaultAsync<MovieVideoDTO>("""
+                UPDATE dbo.Movies SET VideoPath = PendingVideoPath, PendingVideoPath = NULL, ModifyDate = GETDATE()
+                OUTPUT inserted.MovieID, deleted.VideoPath
+                WHERE MovieID = @movieID AND IsSeries = 0 AND PendingVideoPath = @expectedPath
+                AND EXISTS (SELECT 1 FROM dbo.Users WHERE UserID = @activeUserID AND Active = 1 AND RoleID = 1);
+                """, new { movieID, expectedPath, activeUserID });
+        }
+
+        private static async Task SaveCast(SqlConnection con, SqlTransaction transaction, int movieID, int activeUserID, MovieRoleDTO[] cast)
+        {
+            var current = (await con.QueryAsync<MovieRoleDTO>(
+                "SELECT ActorID, CharacterName FROM dbo.MovieActors WITH (UPDLOCK, HOLDLOCK) WHERE MovieID = @movieID",
+                new { movieID }, transaction)).ToDictionary(row => row.ActorID);
+
+            foreach (var role in cast)
+            {
+                var character = role.CharacterName?.Trim() ?? "";
+                var isNew = !current.Remove(role.ActorID, out var previous);
+                if (!isNew && (previous?.CharacterName ?? "") == character) continue;
+                await con.ExecuteAsync("dbo.spMovieActorsSAVE",
+                    new { ActiveUserID = activeUserID, MovieID = movieID, role.ActorID, CharacterName = character,
+                        IsNew = isNew, OldMovieID = movieID, OldActorID = role.ActorID },
+                    transaction, commandType: CommandType.StoredProcedure);
+            }
+            foreach (var id in current.Keys)
+                await con.ExecuteAsync("dbo.spMovieActorsDELETE",
+                    new { ActiveUserID = activeUserID, MovieID = movieID, ActorID = id },
+                    transaction, commandType: CommandType.StoredProcedure);
+        }
+
+        private static async Task SaveCategories(SqlConnection con, SqlTransaction transaction, int movieID, int activeUserID, int[] categoryIDs)
+        {
+            var current = await con.QueryAsync<int>(
+                "SELECT CategoryID FROM dbo.MovieCategories WITH (UPDLOCK, HOLDLOCK) WHERE MovieID = @MovieID",
+                new { MovieID = movieID }, transaction);
+
+            foreach (var id in current.Except(categoryIDs))
+                await con.ExecuteAsync("dbo.spMovieCategoriesDELETE",
+                    new { MovieID = movieID, CategoryID = id, ActiveUserID = activeUserID },
+                    transaction, commandType: CommandType.StoredProcedure);
+
+            foreach (var id in categoryIDs.Except(current))
+                await con.ExecuteAsync("dbo.spMovieCategoriesSAVE",
+                    new { MovieID = movieID, CategoryID = id, ActiveUserID = activeUserID,
+                        IsNew = true, OldMovieID = -1, OldCategoryID = -1 },
+                    transaction, commandType: CommandType.StoredProcedure);
         }
 
         public async Task<bool> IsPosterInUse(string photoPath)
         {
             using var con = new SqlConnection(_connectionString);
             return await con.ExecuteScalarAsync<bool>(
-                "SELECT CASE WHEN EXISTS (SELECT 1 FROM dbo.Movies WHERE PhotoPath = @PhotoPath) THEN 1 ELSE 0 END",
+                "SELECT CASE WHEN EXISTS (SELECT 1 FROM dbo.Movies WHERE PhotoPath = @PhotoPath) OR EXISTS (SELECT 1 FROM dbo.Actors WHERE PhotoPath = @PhotoPath) OR EXISTS (SELECT 1 FROM dbo.Seasons WHERE PhotoPath = @PhotoPath) OR EXISTS (SELECT 1 FROM dbo.Episodes WHERE PhotoPath = @PhotoPath) THEN 1 ELSE 0 END",
                 new { PhotoPath = photoPath });
         }
 
@@ -126,7 +218,7 @@ namespace Repository
             return true;
         }
 
-        public async Task<ResultDTO> MovieDELETE(int movieID, int activeUserID)
+        public async Task<MovieSaveResult> MovieDELETE(int movieID, int activeUserID)
         {
             using (var con = new SqlConnection(_connectionString))
             {
@@ -135,7 +227,16 @@ namespace Repository
                     MovieID = movieID,
                     ActiveUserID = activeUserID
                 };
-                return await con.QueryFirstAsync<ResultDTO>(SP_MOVIE_DELETE, parameters, commandType: CommandType.StoredProcedure);
+                await con.OpenAsync();
+                using var transaction = con.BeginTransaction("Transaction1");
+                var media = await con.QuerySingleAsync<RemovedMedia>(
+                    "SELECT VideoPath, PendingVideoPath FROM dbo.Movies WITH (UPDLOCK) WHERE MovieID = @MovieID", parameters, transaction);
+                await con.ExecuteAsync("DELETE FROM dbo.MovieActors WHERE MovieID = @MovieID", parameters, transaction);
+                var result = await con.QuerySingleAsync<MovieSaveResult>(SP_MOVIE_DELETE, parameters, transaction,
+                    commandType: CommandType.StoredProcedure);
+                result.Removed = [media];
+                await transaction.CommitAsync();
+                return result;
             }
         }
         private readonly string SP_MOVIE_LIST = "spMovieLIST";

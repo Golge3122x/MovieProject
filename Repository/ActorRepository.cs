@@ -43,14 +43,22 @@ namespace Repository
                 {
                     ActorID = actorID
                 };
-                return await con.QueryFirstAsync<ActorDTO>(SP_ACTOR_SELECT, parameters, commandType: CommandType.StoredProcedure);
+                // Tam adı bölerek çok parçalı ad ve soyadları yanlış kaydetmeyelim.
+                using var result = await con.QueryMultipleAsync("""
+                    SELECT ActorID, FirstName, LastName, CONCAT(FirstName, ' ', LastName) AS FullName,
+                           Biography, PhotoPath, BirthDate FROM dbo.Actors WHERE ActorID = @ActorID;
+                    SELECT ActorID, MovieID, CharacterName FROM dbo.MovieActors WHERE ActorID = @ActorID;
+                    """, parameters);
+                var actor = await result.ReadSingleAsync<ActorDTO>();
+                actor.Films = await result.ReadAsync<MovieActorsDTO>();
+                return actor;
             }
         }
         #endregion
 
         #region ..: ACTOR SAVE :..
         public async Task<ResultDTO> ActorSAVE(int activeUserID, int actorID, string firstName, string lastName, string biography,
-                                               DateOnly birthDay, string photoPath)
+                                               DateOnly? birthDate, string photoPath)
         {
             using (var con = new SqlConnection(_connectionString))
             {
@@ -61,7 +69,7 @@ namespace Repository
                     FirstName = firstName,
                     LastName = lastName,
                     Biography = biography,
-                    BirthDay = birthDay,
+                    BirthDate = birthDate?.ToDateTime(TimeOnly.MinValue),
                     PhotoPath = photoPath
                 };
                 return await con.QueryFirstAsync<ResultDTO>(SP_ACTOR_SAVE, parameters, commandType: CommandType.StoredProcedure);
@@ -84,7 +92,6 @@ namespace Repository
 
 
         private readonly string SP_ACTOR_LIST = "dbo.spActorLIST";
-        private readonly string SP_ACTOR_SELECT = "dbo.spActorSELECT";
         private readonly string SP_ACTOR_SAVE = "dbo.spActorSAVE";
         private readonly string SP_ACTOR_DELETE = "dbo.spActorDELETE";
     }

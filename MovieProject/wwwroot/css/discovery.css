@@ -69,18 +69,23 @@
     scrollbar-color: #414c58 transparent;
     max-height: min(50dvh, 460px);
 }
-.search-results section { min-width: 0; padding: 19px 13px; }
-.search-results section + section { border-top: 1px solid var(--line); }
+.search-results section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    min-width: 0;
+    padding: 7px 13px 12px;
+}
+.search-results section:not([hidden]) ~ section { border-top: 1px solid var(--line); }
+.search-results section > div { grid-column: 1 / -1; }
+.film-matches, .actor-matches { display: grid; gap: 2px 12px; }
 @media (min-width: 621px) {
-    .search-results:has(.film-matches button):has(.genre-matches button) {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        & section + section { border-top: 0; border-left: 1px solid var(--line); }
-    }
+    .film-matches, .actor-matches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .search-results h3 {
     font-size: .95rem;
-    margin: 0 9px 11px;
+    min-height: 40px;
+    margin: 0 9px;
     gap: 9px;
     letter-spacing: -.01em;
 }
@@ -93,7 +98,8 @@
     border-radius: 7px;
     margin-left: auto;
 }
-.search-results p { color: var(--muted); font-size: .875rem; margin-inline: 9px; }
+.search-results p { grid-column: 1 / -1; color: var(--muted); font-size: .875rem; margin-inline: 9px; }
+.search-results .search-empty { padding: 40px 10px; text-align: center; }
 .search-results button {
     justify-content: space-between;
     text-align: left;
@@ -107,6 +113,21 @@
 }
 .search-results button .icon { width: 16px; color: #8994a2; }
 .search-results button:hover, .search-results button:focus-visible { background: #ffffff0c; color: var(--bright); }
+.search-results .more-matches, .search-results p button {
+    width: auto;
+    min-height: 38px;
+    padding: 6px 10px;
+    font-size: .8rem;
+    color: var(--accent);
+    gap: 6px;
+}
+.search-results .more-matches { grid-area: 1 / 2; }
+.search-results .more-matches .icon { color: inherit; height: 15px; }
+.search-results p button { display: inline-flex; margin-left: 6px; }
+.actor-matches button { padding: 7px 9px; }
+.actor-matches .portrait { --size: 37px; }
+.actor-matches strong { flex: 1; font-weight: 600; }
+.actor-matches button:is(:hover, :focus-visible) > .icon { color: var(--accent); }
 .genre-matches {
     display: flex;
     flex-wrap: wrap;
@@ -128,7 +149,47 @@
     border-color: var(--accent-line);
 }
 .genre-matches button .icon { display: none; }
+.genre-matches strong { font-weight: inherit; }
 .match-count { position: absolute; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Oyuncu ve kategori sonuçları */
+#search-directory { min-height: 58dvh; padding-block: clamp(28px, 4vw, 60px) 64px; }
+.directory-heading, #directory-results > button {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+.directory-heading { justify-content: space-between; margin-bottom: 26px; }
+#directory-title { font-size: clamp(1.8rem, 2.6vw, 2.5rem); letter-spacing: -.045em; margin: 0; }
+#directory-count { font-size: .9rem; color: var(--muted); }
+.directory-heading .search { height: 44px; border-radius: 6px; background: var(--panel); }
+#directory-results {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 275px), 1fr));
+    gap: 12px 16px;
+}
+#directory-results > button {
+    text-align: left;
+    min-height: 70px;
+    padding: 16px 18px;
+    border-radius: 7px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+}
+#directory-results strong { font-weight: 650; overflow-wrap: anywhere; }
+#directory-results .portrait { --size: 64px; }
+#directory-results button > .icon { margin-left: auto; width: 17px; color: var(--muted); }
+#directory-results > button:is(:hover, :focus-visible) { background: var(--control); border-color: var(--accent-line); }
+#directory-results > button:is(:hover, :focus-visible) > .icon { color: var(--accent); }
+#directory-results p { grid-column: 1 / -1; color: var(--muted); padding-block: 26px; }
+#directory-results p button { color: var(--accent); padding: 10px; }
+@media (max-width: 620px) {
+    .directory-heading { align-items: stretch; flex-direction: column; margin-bottom: 18px; }
+    .directory-heading .search { width: 100%; }
+    #directory-query { font-size: 1rem; }
+    #directory-results > button { padding: 10px 14px; min-height: 56px; }
+    #directory-results .portrait { --size: 48px; }
+}
 
 /* Film filtreleri */
 #movies-title { display: flex; align-items: center; gap: 13px; }
@@ -157,15 +218,27 @@
 }
 #active-filters { gap: 9px; flex-wrap: wrap; margin-bottom: 18px; }
 #active-filters button { font-size: .86rem; gap: 12px; max-width: 100%; overflow-wrap: anywhere; }
-#active-filters [data-action=filter] {
+#active-filters [data-action=filter], [data-action=clear-movie-filter] {
     border: 1px solid var(--accent-line);
     background: var(--accent-soft);
     color: var(--bright);
     border-radius: 20px;
     padding: 6px 12px;
 }
-#active-filters [data-action=filter]:hover { border-color: var(--accent); }
-#active-filters .icon { width: 14px; height: 14px; }
+#active-filters [data-action=filter]:hover, [data-action=clear-movie-filter]:hover { border-color: var(--accent); }
+#catalog-filter { margin-bottom: 16px; }
+[data-action=clear-movie-filter] {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 100%;
+    font-size: .86rem;
+    overflow-wrap: anywhere;
+    min-height: 39px;
+    border-radius: 6px;
+}
+[data-action=clear-movie-filter] .portrait { --size: 27px; margin-left: -6px; }
+#active-filters .icon, #catalog-filter .icon { width: 14px; height: 14px; }
 :is(.filter-actions, #active-filters) [data-action=all],
 .filter-content [data-action=random],
 footer [data-action=top],
@@ -247,7 +320,7 @@ footer [data-action=top]:hover,
     padding-inline: 14px;
     gap: 9px;
 }
-.filter-content .category[data-action=all] { grid-column: 1 / -1; }
+.filter-content .category[data-action=all-categories] { grid-column: 1 / -1; }
 .filter-content .category[data-action=filter] .icon:not(.indicator) { display: none; }
 .filter-actions {
     justify-content: space-between;
@@ -269,7 +342,7 @@ footer [data-action=top]:hover,
 }
 @media (max-width: 620px) {
     .search-results { max-height: min(57dvh, 480px); }
-    .search-results section { padding: 17px 11px; }
+    .search-results section { padding: 6px 9px 12px; }
     #catalog-search { margin-top: 6dvh; max-height: 88dvh; }
     #catalog-search .search-field { height: 62px; padding-inline: 17px 11px; }
     #open-filters { padding: 9px 13px; font-size: .86rem; }

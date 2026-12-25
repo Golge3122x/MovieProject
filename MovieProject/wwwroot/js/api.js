@@ -6,7 +6,7 @@ const movieApi = (() => {
     async function request(path, { method = "GET", body, token } = {}) {
         const headers = { Accept: "application/json" };
         const upload = body instanceof FormData;
-        if (body && !upload) headers["Content-Type"] = "application/json";
+        if (body != null && !upload) headers["Content-Type"] = "application/json";
         if (token) headers.Authorization = "Bearer " + token;
 
         let response;
@@ -35,13 +35,79 @@ const movieApi = (() => {
         return Object.hasOwn(result, "data") ? result.data : result;
     }
 
+    function target(id) {
+        return typeof id === "string" && id.startsWith("episode:")
+            ? "episodeID=" + encodeURIComponent(id.slice(8)) : "movieID=" + encodeURIComponent(id);
+    }
+
     return {
+        seasons: (id, token) => request("/Series/" + (token ? "Manage" : "Seasons") + "?movieID=" + encodeURIComponent(id), { token }),
+        savePart(token, kind, data, photo) {
+            const body = new FormData();
+            body.append("data", JSON.stringify(data));
+            if (photo) body.append("photo", photo);
+            return request("/Series/Save" + kind, { token, body, method: "POST" });
+        },
+        deletePart: (token, kind, id) => request("/Series/Delete" + kind + "?" + kind.toLowerCase() + "ID=" + encodeURIComponent(id),
+            { method: "DELETE", token }),
+        publishEpisode: (token, id, published) => request("/Series/Publish?episodeID=" + encodeURIComponent(id),
+            { method: "PUT", token, body: published }),
         movies: () => request("/Movie/MovieList"),
+        videoUrl(path) {
+            if (!path?.trim() || path.includes("\\") || path.trim().startsWith("//")) return "";
+            try {
+                const url = new URL(path.trim().replace(/^\/+/, ""), new URL(base + "/", location.href));
+                return ["http:", "https:"].includes(url.protocol) && !url.username && !url.password ? url.href : "";
+            } catch { return ""; }
+        },
+        videoStatus: (token, id) => request("/Video/Status?" + target(id), { token }),
+        publishFilm: (token, id, path) => request("/Video/Publish?" + target(id), { method: "PUT", token, body: path }),
+        deleteVideo: (token, id, path, pending = false) => request("/Video/Delete?" + target(id) + (pending ? "&pending=true" : ""),
+            { method: "DELETE", token, body: path }),
+        activeVideos: (token, episodes = false) => request("/Video/Active?includeReady=true" + (episodes ? "&episodes=true" : ""), { token }),
+        cancelVideo: (token, id, jobID) => request("/Video/Cancel?" + target(id) +
+            "&jobID=" + encodeURIComponent(jobID), { token, method: "POST" }),
+        uploadVideo(token, id, file, progress, signal) {
+            // Dosya doğrudan gönderilir. XHR ile sunucuya giden baytları izleyebiliriz.
+            return new Promise((resolve, reject) => {
+                const xhr = new XMLHttpRequest();
+                xhr.open("PUT", base + "/Video/Upload?" + target(id));
+                xhr.responseType = "json";
+                xhr.setRequestHeader("Authorization", "Bearer " + token);
+                xhr.setRequestHeader("Content-Type", "application/octet-stream");
+                xhr.upload.onprogress = e => progress(Math.floor(100 * e.loaded / file.size));
+                xhr.onload = () => {
+                    if (xhr.status === 401) window.dispatchEvent(new Event("session-expired"));
+                    if (xhr.status === 200 && xhr.response?.data) resolve(xhr.response.data);
+                    else reject(new Error(xhr.response?.errorMessage || (xhr.status === 413
+                        ? "Dosya sunucunun yükleme sınırını aşıyor." : "Video yüklenemedi.")));
+                };
+                xhr.onerror = () => reject(new DOMException("Bağlantı kesildi. Videoyu tekrar yükleyin.", "NetworkError"));
+                xhr.onabort = () => reject(new Error("Yükleme iptal edildi."));
+                signal.addEventListener("abort", () => xhr.abort(), { once: true });
+                xhr.send(file);
+            });
+        },
         showcase: () => request("/Movie/Showcase"),
         saveShowcase: (token, movieIds, previousIds) => request("/Movie/SaveShowcase", {
             method: "PUT", token, body: { movieIds, previousIds }
         }),
         movie: id => request("/Movie/MovieSelect?movieID=" + encodeURIComponent(id)),
+        actors: () => request("/Actor/ActorList"),
+        actor: id => request("/Actor/ActorSelect?actorID=" + encodeURIComponent(id)),
+        cast: id => request("/MovieActors/MovieActorsList" + (id == null ? "" : "?movieID=" + encodeURIComponent(id))),
+        saveActor(token, actor, photo) {
+            if (!photo) return request("/Actor/ActorSave", { token, method: "POST", body: actor });
+            const body = new FormData();
+            for (const [key, value] of Object.entries(actor)) {
+                if (value != null) body.append(key, value);
+            }
+            body.append("photo", photo);
+            return request("/Actor/ActorSaveWithPhoto", { token, method: "POST", body });
+        },
+        deleteActor: (token, id) => request("/Actor/ActorDelete?actorID=" + encodeURIComponent(id), {
+            token, method: "DELETE"
+        }),
         movieCategories: () => request("/MovieCategory/MovieCategoryList"),
         posterUrl: path => base + path,
         saveMovie(token, movie, poster) {

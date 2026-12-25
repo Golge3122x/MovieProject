@@ -123,9 +123,6 @@
 .preview-info > span { font-size: .77rem; font-weight: 550; color: var(--muted); white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
 .preview-info b { color: #ffd47c; font-weight: 700; }
 :is(.film-matches button, .film-suggestions a):is(:hover, :focus-visible) > .icon { color: var(--accent); transform: translateX(2px); }
-@media (min-width: 621px) {
-    .search-results:has(.film-matches button):has(.genre-matches button) { grid-template-columns: 1.22fr 1fr; }
-}
 
 /* Film sayfası */
 #movie-detail { position: relative; }

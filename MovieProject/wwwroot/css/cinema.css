@@ -309,7 +309,7 @@
     width: 6cqw;
     background: currentColor;
 }
-.short-film canvas {
+.short-film video {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -326,14 +326,14 @@
     transform-origin: left;
     transform: scaleX(var(--elapsed, 0));
 }
-.short-film canvas, .projection::after { opacity: 0; }
-.showing canvas, .showing .projection::after { opacity: 1; }
+.short-film video, .projection::after { opacity: 0; }
+.showing video, .showing .projection::after { opacity: 1; }
 .showing :is(.film-title, .finale) { opacity: 0; }
 .short-film .pause-mark, .playing .start-mark { display: none; }
 .short-film.playing .pause-mark { display: block; }
 .short-film.showing .beam { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
-    .short-film canvas, .projection::after, .short-film .beam {
+    .short-film video, .projection::after, .short-film .beam {
         transition: opacity .68s ease-in-out;
     }
     .finale, .film-title { transition: opacity .48s .2s ease-in-out; }

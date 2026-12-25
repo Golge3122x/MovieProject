@@ -114,6 +114,9 @@ button:disabled { cursor: default; }
 }
 .search-shortcut kbd { margin-left: auto; padding: 0 6px; border: 1px solid var(--border); border-radius: 3px; font: inherit; }
 .search-shortcut:hover { color: white; border-color: #57595f; }
+@media (max-width: 1280px) {
+    .search-shortcut kbd { display: none; }
+}
 #account-menu, #admin-link { background: var(--panel); border-radius: 6px; border-color: var(--border); }
 #account-toggle { min-height: 44px; }
 @media (max-width: 1340px) {
@@ -192,7 +195,7 @@ button:disabled { cursor: default; }
     object-fit: cover;
     object-position: 50% 43%;
 }
-.showcase-art img.portrait { width: 73%; object-position: 50% 31%; }
+.showcase-art img.showcase-portrait { width: 73%; object-position: 50% 31%; }
 .showcase-art::after {
     content: "";
     background:
@@ -487,7 +490,7 @@ dialog input:not([type=checkbox]):focus, #comment-form :is(input, textarea):focu
 #catalog-search .search-field button { border-radius: 6px; background: transparent; width: 44px; height: 44px; }
 #catalog-search .search-field button:hover { background: #ffffff0b; }
 .search-results { max-height: min(62dvh, 525px); }
-.search-results h3 { font-weight: 650; font-size: .91rem; margin-bottom: 12px; }
+.search-results h3 { font-weight: 650; font-size: .91rem; }
 .search-results h3 span { background: none; color: var(--muted); font-weight: 500; margin-left: 0; padding: 0; }
 .search-results button, .genre-matches button { border-radius: 5px; min-height: 44px; }
 .genre-matches button { border-color: var(--border); background: var(--control); }
@@ -505,6 +508,8 @@ dialog input:not([type=checkbox]):focus, #comment-form :is(input, textarea):focu
 #active-filters [data-action=filter] { min-height: 39px; }
 @media (max-width: 620px) {
     #catalog-search { width: calc(100% - 20px); margin-top: 10px; max-height: calc(100dvh - 20px); }
+    #catalog-search .search-field { padding-inline: 12px 6px; gap: 8px; }
+    #catalog-search input::placeholder { font-size: .875rem; }
     .search-results { max-height: calc(100dvh - 86px); }
     #filters { border-radius: 12px 12px 0 0; }
     #filters .filter-content [data-action=random] { padding-inline: 8px; font-size: .78rem; }

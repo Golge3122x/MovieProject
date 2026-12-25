@@ -25,15 +25,24 @@ namespace Service
             return await _movieRepository.MovieSELECT(movieID);
         }
         public Task<bool> IsPosterInUse(string photoPath) => _movieRepository.IsPosterInUse(photoPath);
+        public Task<MovieVideoDTO?> MovieVideo(int movieID) => _movieRepository.MovieVideo(movieID);
+        public Task<IEnumerable<MovieVideoDTO>> PendingVideos(int activeUserID) => _movieRepository.PendingVideos(activeUserID);
+        public Task<MovieVideoDTO?> PrepareVideo(int movieID, string previousPath, string path, int activeUserID)
+            => _movieRepository.PrepareVideo(movieID, previousPath, path, activeUserID);
+        public Task<MovieVideoDTO?> PublishVideo(int movieID, string expectedPath, int activeUserID)
+            => _movieRepository.PublishVideo(movieID, expectedPath, activeUserID);
         public Task<int[]> ShowcaseList() => _movieRepository.ShowcaseList();
         public Task<bool> SaveShowcase(int[] movieIds, int[] previousIds, int activeUserID)
             => _movieRepository.SaveShowcase(movieIds, previousIds, activeUserID);
 
-        public async Task<ResultDTO> MovieSAVE(int movieID, string movieName, string description, string photoPath, decimal movieIMDBPoint, int activeUserID, int[]? categoryIDs = null)
+        public async Task<MovieSaveResult> MovieSAVE(int movieID, string movieName, string description, string photoPath, string videoPath, decimal movieIMDBPoint, int activeUserID, int[]? categoryIDs = null, MovieRoleDTO[]? cast = null, bool? isSeries = null, MovieTypeChange? typeChange = null)
         {
-            return await _movieRepository.MovieSAVE(movieID, movieName, description, photoPath, movieIMDBPoint, activeUserID, categoryIDs);
+            return await _movieRepository.MovieSAVE(movieID, movieName, description, photoPath, videoPath,
+                movieIMDBPoint, activeUserID, categoryIDs, cast, isSeries, typeChange);
         }
-        public async Task<ResultDTO> MovieDELETE(int movieID, int activeUserID)
+        public Task<string?> DeleteVideo(int? movieID, int? episodeID, string expectedPath, int activeUserID, bool pending)
+            => _movieRepository.DeleteVideo(movieID, episodeID, expectedPath, activeUserID, pending);
+        public async Task<MovieSaveResult> MovieDELETE(int movieID, int activeUserID)
         {
             return await _movieRepository.MovieDELETE(movieID, activeUserID);
         }

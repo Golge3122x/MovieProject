@@ -1,0 +1,56 @@
+<dialog id="series-manager" aria-labelledby="series-name">
+    <button type="button" class="dismiss" data-close><svg class="icon"><use href="#close"/></svg><span class="visually-hidden">Kapat</span></button>
+    <p class="series-eyebrow">Sezonlar ve bölümler</p>
+    <h2 id="series-name"></h2>
+    <div class="series-toolbar">
+        <label><span class="visually-hidden">Sezon</span><select id="manage-season"></select></label>
+        <button class="secondary" type="button" id="new-season"><svg class="icon"><use href="#add"/></svg>Sezon ekle</button>
+    </div>
+    <p id="series-message" role="status"></p>
+    <div id="season-content" hidden>
+        <div class="manage-heading">
+            <h3 id="managed-count"></h3>
+            <button type="button" class="link" id="edit-season">Sezonu düzenle</button>
+            <button type="button" class="link" id="delete-season">Sezonu sil</button>
+        </div>
+        <div id="managed-episodes"></div>
+        <button class="primary" type="button" id="new-episode"><svg class="icon"><use href="#add"/></svg>Bölüm ekle</button>
+    </div>
+    <p class="error" role="alert"></p>
+</dialog>
+
+<dialog id="part-editor" aria-labelledby="part-title">
+    <button type="button" class="dismiss" data-close><svg class="icon"><use href="#close"/></svg><span class="visually-hidden">Kapat</span></button>
+    <p class="series-eyebrow" id="part-parent"></p>
+    <h2 id="part-title"></h2>
+    <form id="part-form">
+        <div class="part-fields">
+            <label>Numara<input name="number" type="number" min="1" max="9999" required /></label>
+            <label><span id="part-label"></span><input name="title" maxlength="255" autocomplete="off" /></label>
+        </div>
+        <label>Özet<textarea name="description" rows="3" maxlength="8000"></textarea></label>
+        <div class="part-fields">
+            <label>Yayın tarihi<input name="date" type="date" /></label>
+            <label id="part-score">IMDb puanı<input name="score" type="number" min="0" max="10" step="0.1" placeholder="0 – 10" /></label>
+        </div>
+        <div class="part-file">
+            <img id="part-cover" hidden alt="" />
+            <div><strong>Kapak fotoğrafı</strong><p id="part-cover-note"></p></div>
+            <button class="secondary" type="button" id="part-pick-cover">Fotoğraf seç</button>
+            <input id="part-photo" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+        </div>
+        <div class="part-file" id="part-media">
+            <svg class="icon"><use href="#film"/></svg>
+            <div><strong>Bölüm videosu</strong><p id="part-video-note"></p></div>
+            <button class="secondary" type="button" id="part-pick-video">Video seç</button>
+            <button class="secondary" type="button" id="part-clear-video" hidden>Seçimi kaldır</button>
+            <button class="secondary remove-video" type="button" id="part-delete-video" hidden><svg class="icon" aria-hidden="true"><use href="#trash"/></svg>Videoyu sil</button>
+            <input id="part-video" type="file" accept=".mp4,.m4v,.mov,.mkv,.webm" hidden />
+        </div>
+        <p class="error" role="alert"></p>
+        <div class="actions">
+            <button type="button" class="secondary" data-close>Vazgeç</button>
+            <button type="submit" class="primary">Kaydet</button>
+        </div>
+    </form>
+</dialog>

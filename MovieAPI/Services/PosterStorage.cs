@@ -21,7 +21,7 @@ public sealed class PosterStorage(IWebHostEnvironment environment, IConfiguratio
             && Guid.TryParseExact(path[Prefix.Length..], "N", out key);
     }
 
-    public async Task<string> SaveAsync(IFormFile file)
+    public async Task<string> SaveAsync(IFormFile file, bool portrait = false)
     {
         if (file.Length is <= 0 or > MaxBytes)
             throw new InvalidDataException("Kapak fotoğrafı boyutu en fazla 5 MB olabilir.");
@@ -37,8 +37,9 @@ public sealed class PosterStorage(IWebHostEnvironment environment, IConfiguratio
         stream.Position = 0;
         using var image = await Image.LoadAsync(options, stream);
         image.Mutate(edit => edit.AutoOrient().BackgroundColor(Color.Black));
-        if (image.Width > 1080 || image.Height > 1620)
-            image.Mutate(edit => edit.Resize(new ResizeOptions { Mode = ResizeMode.Max, Size = new Size(1080, 1620) }));
+        var limit = portrait ? new Size(512, 640) : new Size(1080, 1620);
+        if (image.Width > limit.Width || image.Height > limit.Height)
+            image.Mutate(edit => edit.Resize(new ResizeOptions { Mode = ResizeMode.Max, Size = limit }));
 
         Directory.CreateDirectory(directory);
         var key = Guid.NewGuid();
@@ -52,6 +53,19 @@ public sealed class PosterStorage(IWebHostEnvironment environment, IConfiguratio
         {
             Delete(key);
             throw;
+        }
+    }
+
+    public async Task RemoveUnusedAsync(string? previous, Core.IService.IMovieService movies)
+    {
+        if (!IsStored(previous, out var key)) return;
+        try
+        {
+            if (!await movies.IsPosterInUse(previous!)) Delete(key);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Eski fotoğrafın kullanım durumu kontrol edilemedi.");
         }
     }
 

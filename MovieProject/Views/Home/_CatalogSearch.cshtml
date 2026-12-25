@@ -1,19 +1,27 @@
 <div class="lookup">
     <form role="search" class="search-field" autocomplete="off">
         <svg class="icon" aria-hidden="true"><use href="#search"/></svg>
-        <label id="search-label" class="visually-hidden" for="movie-query">Film veya kategori ara</label>
-        <input id="movie-query" type="search" placeholder="Film veya kategori ara…" maxlength="120" aria-controls="global-results" />
+        <label id="search-label" class="visually-hidden" for="movie-query">Film, oyuncu veya kategori ara</label>
+        <input id="movie-query" type="search" placeholder="Film, dizi, oyuncu, kategori ara…" maxlength="120" aria-controls="global-results" />
         <button class="close-search" type="button" data-close><svg class="icon"><use href="#close"/></svg><span class="visually-hidden">Aramayı kapat</span></button>
     </form>
     <div class="search-results" id="global-results" hidden>
         <section aria-labelledby="global-film-title">
-            <h3 id="global-film-title">Filmler <span></span></h3>
-            <div class="film-matches"></div>
+            <h3 id="global-film-title">Filmler ve diziler <span></span></h3>
+            <div class="film-matches" id="film-matches"></div>
+            <button type="button" class="more-matches" hidden>Daha fazla gör<svg class="icon" aria-hidden="true"><use href="#right"/></svg></button>
+        </section>
+        <section aria-labelledby="global-actor-title">
+            <h3 id="global-actor-title">Oyuncular <span></span></h3>
+            <div class="actor-matches" id="actor-matches"></div>
+            <button type="button" class="more-matches" hidden>Daha fazla gör<svg class="icon" aria-hidden="true"><use href="#right"/></svg></button>
         </section>
         <section aria-labelledby="global-genre-title">
             <h3 id="global-genre-title">Kategoriler <span></span></h3>
-            <div class="genre-matches"></div>
+            <div class="genre-matches" id="genre-matches"></div>
+            <button type="button" class="more-matches" hidden>Daha fazla gör<svg class="icon" aria-hidden="true"><use href="#right"/></svg></button>
         </section>
+        <p class="search-empty" hidden></p>
         <span class="match-count" role="status"></span>
     </div>
 </div>

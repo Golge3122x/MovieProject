@@ -21,6 +21,9 @@ builder.Services.AddControllers(options =>
     options.Filters.Add<ActiveUserFilter>();
 });
 builder.Services.AddSingleton<MovieAPI.Services.PosterStorage>();
+builder.Services.AddSingleton<MovieAPI.Services.VideoEncoder>();
+builder.Services.AddSingleton<MovieAPI.Services.VideoQueue>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<MovieAPI.Services.VideoQueue>());
 
 // CORS configuration
 const string CorsPolicyName = "DefaultCorsPolicy";

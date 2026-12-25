@@ -9,6 +9,7 @@ namespace Core.DTOs
     public class MovieListDTO
     {
         public int MovieID { get; set; }
+        public bool IsSeries { get; set; }
         public string MovieName { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
         public string PhotoPath { get; set; } = string.Empty;

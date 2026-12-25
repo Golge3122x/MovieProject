@@ -5,7 +5,7 @@
     const reel = footer.querySelector(".film-reel");
     const wheels = footer.querySelectorAll(".wheel");
     const button = footer.querySelector(".short-film");
-    const canvas = button.querySelector("canvas");
+    const film = button.querySelector("video");
     const motion = cinemaMotion;
     const sounds = typeof cinemaSound === "undefined" ? null : cinemaSound;
     const pixelsPerSecond = 80;
@@ -14,9 +14,10 @@
     cursor.setAttribute("aria-hidden", "true");
     cursor.textContent = "↔";
     let edgeFrame;
-    let film;
     let frame;
     let position = 0;
+    let pendingSeek = false;
+    let visible = false;
     let playing = false;
     let resumeOnEnter = false;
     let drag = null;
@@ -29,44 +30,61 @@
     });
 
     function setPlaying(value) {
-        cancelAnimationFrame(frame);
+        if (frame != null) film.cancelVideoFrameCallback(frame);
+        frame = null;
         playing = value;
         button.classList.toggle("playing", value);
+        if (!value && !film.paused) film.pause();
+    }
+
+    function updatePosition(seconds) {
+        position = Math.max(0, Math.min(film.duration || Infinity, seconds));
+        for (const wheel of wheels) wheel.style.rotate = position * 210 + "deg";
+        if (film.duration) button.style.setProperty("--elapsed", position / film.duration);
+    }
+
+    // Sarma sırasında tarayıcı bir kareyi çözerken sadece son hedefi sakla.
+    function applySeek() {
+        if (!pendingSeek || !film.readyState || film.seeking) return;
+        pendingSeek = false;
+        updatePosition(position);
+        if (Math.abs(film.currentTime - position) > .001) film.currentTime = position;
+    }
+
+    function reveal() {
+        if (visible && !pendingSeek && film.readyState >= 2) button.classList.add("showing");
     }
 
     function seek(seconds) {
-        film ??= createNightExpress(canvas);
-        position = Math.max(0, Math.min(film.duration, seconds));
-        film.draw(position);
-        button.classList.add("showing");
-        for (const wheel of wheels) wheel.style.rotate = position * 210 + "deg";
-        button.style.setProperty("--elapsed", position / film.duration);
+        visible = true;
+        if (!film.src || film.error) {
+            film.preload = "auto";
+            film.src = film.dataset.src;
+        }
+        updatePosition(seconds);
+        pendingSeek = true;
+        applySeek();
+        reveal();
+    }
+
+    function syncPlayback() {
+        if (!playing) return;
+        if (!pendingSeek && !film.seeking) updatePosition(film.currentTime);
+        frame = film.requestVideoFrameCallback?.(syncPlayback);
     }
 
     function play(from = position) {
         seek(from);
         setPlaying(true);
-        const start = performance.now() - position * 1000;
-        let lastTick = Math.floor(position * 24);
-        function advance(now) {
-            const seconds = (now - start) / 1000;
-            if (seconds >= film.duration) {
-                seek(film.duration);
-                fadeOut();
-                return;
-            }
-            const tick = Math.floor(seconds * 24);
-            if (tick > lastTick) {
-                seek(tick / 24);
-                lastTick = tick;
-            }
-            frame = requestAnimationFrame(advance);
-        }
-        frame = requestAnimationFrame(advance);
+        film.play().catch(error => {
+            if (error.name !== "AbortError") fadeOut();
+        });
+        syncPlayback();
     }
 
     function fadeOut() {
         resumeOnEnter = playing;
+        visible = false;
         setPlaying(false);
         button.classList.remove("showing");
         sounds?.stop("projector");
@@ -74,15 +92,31 @@
 
     function reset() {
         if (drag) endDrag(false);
+        pendingSeek = false;
         position = 0;
         fadeOut();
         for (const wheel of wheels) wheel.style.removeProperty("rotate");
     }
 
+    film.addEventListener("loadedmetadata", applySeek);
+    film.addEventListener("loadeddata", reveal);
+    film.addEventListener("playing", reveal);
+    film.addEventListener("seeked", () => {
+        applySeek();
+        reveal();
+    });
+    if (!film.requestVideoFrameCallback) film.addEventListener("timeupdate", syncPlayback);
+    film.addEventListener("ended", () => {
+        if (!playing || pendingSeek) return;
+        updatePosition(film.duration);
+        fadeOut();
+    });
+    film.addEventListener("error", fadeOut);
+
     footer.addEventListener("pointerenter", event => {
         if (event.pointerType !== "mouse" || motion.matches || playing || drag) return;
         // Solma bitmeden geri dönülürse görüntüyü başa atlatma.
-        if (Number(getComputedStyle(canvas).opacity) > 0 && position < film?.duration) {
+        if (Number(getComputedStyle(film).opacity) > 0 && position < film.duration) {
             if (resumeOnEnter) play();
             else seek(position);
         } else play(0);
@@ -99,7 +133,7 @@
         } else {
             sounds?.stop("brake");
             sounds?.play("projector");
-            play(position === film?.duration ? 0 : position);
+            play(position === film.duration ? 0 : position);
         }
     });
 
@@ -128,7 +162,7 @@
             const elapsed = Math.max(0, Math.min(now - last, 80));
             last = now;
             seek(position + direction * elapsed * .002);
-            if (position > 0 && position < film.duration) edgeFrame = requestAnimationFrame(advance);
+            if (position > 0 && position < (film.duration || Infinity)) edgeFrame = requestAnimationFrame(advance);
         }
         edgeFrame = requestAnimationFrame(advance);
     }
@@ -194,7 +228,7 @@
         if (!didDrag) return;
         footer.classList.remove("winding");
         sounds?.stop("sprocket");
-        if (resume && position < film.duration) play();
+        if (resume && position < (film.duration || Infinity)) play();
         else setPlaying(false);
     }
 

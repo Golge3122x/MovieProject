@@ -11,5 +11,7 @@ namespace Core.DTOs
         public int ActorID { get; set; }
         public int MovieID { get; set; }
         public string CharacterName { get; set; } = string.Empty;
+        public string? FullName { get; set; }
+        public string? PhotoPath { get; set; }
     }
 }

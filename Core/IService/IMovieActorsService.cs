@@ -10,7 +10,7 @@ namespace Core.IService
 {
     public interface IMovieActorsService
     {
-        Task<IEnumerable<MovieActorsListDTO>> MovieActorsLIST();
+        Task<IEnumerable<MovieActorsListDTO>> MovieActorsLIST(int? movieID = null);
         Task<MovieActorsDTO> MovieActorsSELECT(int actorID, int movieID);
         Task<ResultDTO> MovieActorsSAVE(int activeUserID, int actorID, int movieID, string characterName,
                                         bool isNew, int oldMovieID, int oldActorID);
