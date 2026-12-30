@@ -48,7 +48,7 @@
         if (!pendingSeek || !film.readyState || film.seeking) return;
         pendingSeek = false;
         updatePosition(position);
-        if (Math.abs(film.currentTime - position) > .001) film.currentTime = position;
+        if (Math.abs(film.currentTime - position) > 0.001) film.currentTime = position;
     }
 
     function reveal() {
@@ -76,7 +76,7 @@
     function play(from = position) {
         seek(from);
         setPlaying(true);
-        film.play().catch(error => {
+        film.play().catch((error) => {
             if (error.name !== "AbortError") fadeOut();
         });
         syncPlayback();
@@ -113,7 +113,7 @@
     });
     film.addEventListener("error", fadeOut);
 
-    footer.addEventListener("pointerenter", event => {
+    footer.addEventListener("pointerenter", (event) => {
         if (event.pointerType !== "mouse" || motion.matches || playing || drag) return;
         // Solma bitmeden geri dönülürse görüntüyü başa atlatma.
         if (Number(getComputedStyle(film).opacity) > 0 && position < film.duration) {
@@ -121,10 +121,10 @@
             else seek(position);
         } else play(0);
     });
-    footer.addEventListener("pointerleave", event => {
+    footer.addEventListener("pointerleave", (event) => {
         if (event.pointerType === "mouse" && !drag && !motion.matches) fadeOut();
     });
-    button.addEventListener("click", event => {
+    button.addEventListener("click", (event) => {
         if (event.detail && didDrag) return;
         if (playing) {
             setPlaying(false);
@@ -143,9 +143,13 @@
         didDrag = false;
         if (event.currentTarget === button && !event.target.closest(".wheel")) return;
         drag = {
-            id: event.pointerId, control: event.currentTarget, resume: playing,
-            x: event.clientX, mouse: event.pointerType === "mouse",
-            cursorX: event.clientX, cursorY: event.clientY
+            id: event.pointerId,
+            control: event.currentTarget,
+            resume: playing,
+            x: event.clientX,
+            mouse: event.pointerType === "mouse",
+            cursorX: event.clientX,
+            cursorY: event.clientY
         };
         event.currentTarget.setPointerCapture(event.pointerId);
     }
@@ -154,21 +158,23 @@
     function windAtEdge() {
         cancelAnimationFrame(edgeFrame);
         const margin = 8;
-        const direction = drag.x <= margin ? -1 : drag.x >= innerWidth - margin ? 1 : 0;
-        if (!direction) return;
+        if (drag.x > margin && drag.x < innerWidth - margin) return;
+        const direction = drag.x <= margin ? -1 : 1;
         let last = performance.now();
         function advance(now) {
             if (!drag || drag.locked) return;
             const elapsed = Math.max(0, Math.min(now - last, 80));
             last = now;
-            seek(position + direction * elapsed * .002);
-            if (position > 0 && position < (film.duration || Infinity)) edgeFrame = requestAnimationFrame(advance);
+            seek(position + direction * elapsed * 0.002);
+            if (position > 0 && position < (film.duration || Infinity))
+                edgeFrame = requestAnimationFrame(advance);
         }
         edgeFrame = requestAnimationFrame(advance);
     }
 
     function wind(event) {
-        if (event.pointerId !== drag?.id || drag.locked || document.pointerLockElement === drag.control) return;
+        if (event.pointerId !== drag?.id || drag.locked || document.pointerLockElement === drag.control)
+            return;
         const delta = event.clientX - drag.x;
         if (!didDrag) {
             if (Math.abs(delta) < 4) return;
@@ -205,7 +211,7 @@
     });
 
     // Kilitliyken gerçek imleç sabit kalır. Görsel imleç karşı kenardan devam eder.
-    document.addEventListener("mousemove", event => {
+    document.addEventListener("mousemove", (event) => {
         if (!drag?.locked || document.pointerLockElement !== drag.control || !event.movementX) return;
         const width = document.documentElement.clientWidth;
         // Kilit açılırken merkezleme birkaç normal hareketten sonra da gelebilir.
@@ -215,7 +221,7 @@
         const toCenter = width / 2 - drag.x;
         if (starting && Math.abs(dx) > width / 4) return;
         if (Math.abs(dx) > width / 6 && Math.abs(dx - toCenter) < 32) return;
-        drag.cursorX = ((drag.cursorX + dx) % width + width) % width;
+        drag.cursorX = (((drag.cursorX + dx) % width) + width) % width;
         cursor.style.left = drag.cursorX + "px";
         seek(position + dx / pixelsPerSecond);
     });
@@ -241,15 +247,17 @@
     }
     document.addEventListener("pointerup", release);
     document.addEventListener("pointercancel", release);
-    window.addEventListener("blur", () => { if (drag) endDrag(false); });
+    window.addEventListener("blur", () => {
+        if (drag) endDrag(false);
+    });
 
-    reel.addEventListener("click", event => {
+    reel.addEventListener("click", (event) => {
         if (event.detail && didDrag) return;
         sounds?.stop("projector");
         sounds?.play("reel");
         play(0);
     });
-    reel.addEventListener("keydown", event => {
+    reel.addEventListener("keydown", (event) => {
         if (!["ArrowLeft", "ArrowRight", "Home"].includes(event.key)) return;
         event.preventDefault();
         const target = event.key === "Home" ? 0 : position + (event.key === "ArrowRight" ? 1 : -1);
@@ -261,6 +269,10 @@
     });
 
     motion.addEventListener("change", reset);
-    document.addEventListener("visibilitychange", () => { if (document.hidden) reset(); });
-    new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) reset(); }).observe(footer);
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) reset();
+    });
+    new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) reset();
+    }).observe(footer);
 })();

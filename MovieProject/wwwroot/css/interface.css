@@ -543,10 +543,6 @@ dialog input:not([type=checkbox]):focus, #comment-form :is(input, textarea):focu
 #film-genres button { border-radius: 5px; background: #171819cc; }
 #film-genres button:hover { border-color: var(--accent-line); }
 #film-description, .review p { color: #c8c9ce; line-height: 1.72; }
-.film-stats { margin: 16px 0 22px; }
-.film-stats span { gap: 6px; color: #c0c2c6; }
-.film-stats span svg, .film-stats span + span svg { color: #d1d2d5; }
-.film-stats b { font-weight: 670; }
 #copy-film { background: #202226cf; backdrop-filter: none; }
 #copy-film:hover { background: #323437; }
 .film-below { margin-block: 14px 76px; border-top: 1px solid var(--line); padding-top: 32px; }

@@ -1,0 +1,70 @@
+<section class="wrap movies" id="filmler" aria-labelledby="movies-title">
+    <div class="section-head">
+        <div class="catalog-heading">
+            <h2 id="movies-title">Filmler ve diziler</h2>
+            <p id="catalog-count" role="status"></p>
+        </div>
+        <div class="catalog-tools">
+            <label class="catalog-sort" id="kind-filter">
+                <span class="visually-hidden">İçerik türü</span>
+                <select id="catalog-kind">
+                    <option value="all">Tümü</option>
+                    <option value="movies">Filmler</option>
+                    <option value="series">Diziler</option>
+                </select>
+                <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
+            </label>
+            <label class="catalog-sort">
+                <svg class="icon" aria-hidden="true"><use href="#sort"/></svg>
+                <span class="visually-hidden">Filmleri sırala</span>
+                <select id="catalog-sort">
+                    <option value="catalog">Katalog sırası</option>
+                    <option value="latest">Son eklenenler</option>
+                    <option value="score">IMDb puanı</option>
+                    <option value="name">Film adı (A–Z)</option>
+                </select>
+                <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
+            </label>
+            <button type="button" class="aisle-switch" aria-pressed="true">
+                <span class="visually-hidden">Salon ışıkları</span>
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                    <path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9Zm1 3h4m-3 3h2"/>
+                    <path class="filament" d="M12 17v-6L9.5 8.5M12 11l2.5-2.5"/>
+                </svg>
+            </button>
+            <button id="open-filters" data-action="filters" aria-haspopup="dialog" aria-controls="filters">
+                <svg class="icon" aria-hidden="true"><use href="#sliders"/></svg>
+                Filtrele <span id="filter-count" hidden></span>
+            </button>
+        </div>
+    </div>
+    <div id="active-filters" role="group" hidden></div>
+    <div class="catalog-stage">
+        <ul class="movie-grid" id="movie-list" aria-labelledby="movies-title"></ul>
+        <div class="movie-empty" role="status">
+            <partial name="~/Views/Catalog/_Spotlights.cshtml" />
+            <button type="button" class="slate">
+                <span class="visually-hidden">Klaketi çal</span>
+                <span class="slate-arm"></span>
+                <span class="slate-board"><span class="brand-mark" aria-hidden="true"></span></span>
+            </button>
+            <p>Filmler yükleniyor…</p>
+            <button type="button" class="secondary" data-action="reload-movies" hidden>Tekrar dene</button>
+        </div>
+    </div>
+    <div id="movie-pages" class="page-buttons" role="group" aria-labelledby="movies-title" hidden></div>
+    <template id="movie-card">
+        <li class="movie-card">
+            <a>
+                <div class="poster">
+                    <span class="card-explore">İncele<svg class="icon"><use href="#right"/></svg></span>
+                </div>
+                <div class="movie-caption">
+                    <h3></h3>
+                    <span class="movie-score"></span>
+                </div>
+                <p class="movie-genres"></p>
+            </a>
+        </li>
+    </template>
+</section>

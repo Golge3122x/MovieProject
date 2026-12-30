@@ -1,0 +1,24 @@
+{
+  "name": "movieproject-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "format": "prettier --write MovieProject/wwwroot/js tests/mvc",
+    "format:check": "prettier --check MovieProject/wwwroot/js tests/mvc",
+    "lint": "eslint MovieProject/wwwroot/js tests/mvc",
+    "test": "node --test tests/mvc/ajax.test.mjs"
+  },
+  "prettier": {
+    "tabWidth": 4,
+    "printWidth": 105,
+    "trailingComma": "none",
+    "endOfLine": "auto"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "globals": "16.5.0",
+    "jsdom": "26.1.0",
+    "prettier": "3.10.3"
+  }
+}

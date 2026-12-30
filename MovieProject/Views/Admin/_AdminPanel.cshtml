@@ -1,0 +1,53 @@
+<section id="admin" class="wrap panel" aria-labelledby="panel-title" hidden>
+    <div class="panel-banner">
+        <div class="panel-heading">
+            <a href="#anasayfa" class="back">
+                <svg class="icon" aria-hidden="true"><use href="#right"/></svg>
+                <span class="visually-hidden">Siteye dön</span>
+            </a>
+            <h1 id="panel-title">Yönetim</h1>
+        </div>
+        <div class="panel-links" role="navigation">
+            <a href="#yonetim/vitrin" id="showcase-admin-title">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="m10 8 5 3-5 3zM8 21h8"/></svg>Vitrin
+                <span id="showcase-count"></span>
+            </a>
+            <a href="#yonetim" id="category-admin-title">
+                <svg class="icon" aria-hidden="true"><use href="#tag"/></svg>Kategoriler
+                <span id="category-count" role="status"></span>
+            </a>
+            <a href="#yonetim/filmler" id="movies-admin-title">
+                <svg class="icon" aria-hidden="true"><use href="#film"/></svg>İçerikler
+                <span id="movie-count" role="status"></span>
+            </a>
+            <a href="#yonetim/oyuncular" id="actors-title">
+                <svg class="icon" aria-hidden="true"><use href="#person"/></svg>Oyuncular
+                <span id="actor-count"></span>
+            </a>
+            <a href="#yonetim/kullanicilar" id="users-title">
+                <svg class="icon" aria-hidden="true"><use href="#people"/></svg>Kullanıcılar
+                <span id="user-count" role="status"></span>
+            </a>
+        </div>
+    </div>
+    <div class="admin-content">
+        <div class="admin-heading">
+            <div>
+                <h2 id="admin-page-title">Kategoriler</h2>
+                <p id="admin-page-note"></p>
+            </div>
+            <div id="showcase-actions" hidden>
+                <button type="button" class="secondary" id="discard-showcase" disabled>Vazgeç</button>
+                <button type="button" class="primary" id="save-showcase" disabled>
+                    <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+                    <span>Kaydet</span>
+                </button>
+            </div>
+        </div>
+        <partial name="_AdminShowcase" />
+        <partial name="_AdminCategories" />
+        <partial name="_AdminMovies" />
+        <partial name="_AdminActors" />
+        <partial name="_AdminUsers" />
+    </div>
+</section>

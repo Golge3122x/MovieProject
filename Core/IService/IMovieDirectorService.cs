@@ -1,0 +1,18 @@
+﻿using Core.DTOs;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Core.IService
+{
+    public interface IMovieDirectorService
+    {
+        Task<IEnumerable<MovieDirectorListDTO>> MovieDirectorLIST();
+        Task<MovieDirectorDTO> MovieDirectorSELECT(int directorID, int movieID);
+        Task<ResultDTO> MovieDirectorSAVE(int activeUserID, int directorID, int movieID, bool isNew, int oldMovieID, int oldDirectorID);
+        Task<ResultDTO> MovieDirectorDELETE(int activeUserID, int movieID, int directorID);
+
+    }
+}

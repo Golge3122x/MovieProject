@@ -27,6 +27,9 @@ public class SeriesService(ISeriesRepository repository) : ISeriesService
     public Task<EpisodeDTO?> Episode(int episodeID)
         => repository.Episode(episodeID);
 
+    public Task<EpisodeVideoDTO[]> VideoLocations(int? movieID, int? episodeID)
+        => repository.VideoLocations(movieID, episodeID);
+
     public Task<EpisodeVideoDTO[]> VideoTransfers(int[] activeIDs, bool includeReady, int activeUserID)
         => repository.VideoTransfers(activeIDs, includeReady, activeUserID);
 

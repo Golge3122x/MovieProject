@@ -127,7 +127,7 @@
 /* Film sayfası */
 #movie-detail { position: relative; }
 .film-nav, .film-intro, .film-state, .film-below { max-width: 1160px; }
-.film-nav, .film-rating, .film-stats, .film-stats span, .film-actions, #film-genres,
+.film-nav, .film-rating, .film-stats, .film-actions, #film-genres,
 .film-below h2, #comment-guest, .review-meta, .review-actions {
     display: flex;
     align-items: center;
@@ -266,12 +266,55 @@
 #film-description, .review p { white-space: pre-wrap; color: #d8dee6; line-height: 1.78; font-size: .968rem; }
 #film-description:not(.expanded) { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 #expand-description { font-size: .85rem; color: var(--bright); margin-top: 6px; }
-.film-stats { flex-wrap: wrap; margin: 19px 0 24px; gap: 12px 18px; font-size: .85rem; color: #c3cbd6; }
-.film-stats span { gap: 5px; }
-.film-stats span + span { border-left: 1px solid #ffffff29; padding-left: 18px; }
-.film-stats b { color: white; }
-.film-stats svg { width: 17px; color: var(--bright); margin-right: 3px; }
-.film-stats span + span svg { color: #ffab9d; }
+.film-stats {
+    flex-wrap: wrap;
+    margin: 19px 0 24px;
+    gap: 12px 18px;
+    font-size: .85rem;
+    color: #c3cbd6;
+}
+.reaction-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    min-height: 40px;
+    padding: 9px 15px;
+
+    background-color: var(--panel);
+    color: var(--muted);
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    font-size: 0.85rem;
+    font-weight: 500;
+
+    transition: background-color 0.2s,
+                border-color 0.2s,
+                color 0.2s;
+}
+
+.reaction-button svg {
+    width: 18px;
+    height: 18px;
+    color: currentColor;
+}
+.reaction-button:hover {
+    background-color: var(--control);
+    border-color: var(--muted);
+    color: var(--foreground);
+}
+.reaction-button b {
+    font-weight: 650;
+}
+.reaction-button[aria-pressed="true"] {
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-line);
+    color: var(--bright);
+}
+
 .film-actions { gap: 12px; flex-wrap: wrap; }
 .film-actions button { border-radius: 11px; padding-inline: 19px; min-height: 46px; font-size: .9rem; }
 .film-actions svg { width: 18px; }

@@ -33,14 +33,17 @@
 
     // Metal bobin ve ışığı yansıtan rakamlar
     const number = page.querySelector(".frame-number");
-    number.querySelector("defs").insertAdjacentHTML("beforeend", `
+    number.querySelector("defs").insertAdjacentHTML(
+        "beforeend",
+        `
         <linearGradient id="projection-white" x1="0" x2="0" y1="0" y2="1">
             <stop stop-color="#ffffff"/><stop offset=".62" stop-color="#fcfbf2"/><stop offset="1" stop-color="#ccd6db"/>
         </linearGradient>
         <linearGradient id="spool" x2=".65" y2="1">
             <stop stop-color="#fff"/><stop stop-color="currentColor" offset=".22"/>
             <stop stop-color="currentColor" offset=".64"/><stop stop-color="#76a4a1" offset="1"/>
-        </linearGradient>`);
+        </linearGradient>`
+    );
     number.style.fill = "url(#projection-white)";
     reel.querySelector("circle").setAttribute("fill", "url(#spool)");
 
@@ -106,7 +109,7 @@
         seatNumber %= seats.length;
         const { x, y, size } = seats[seatNumber];
         cat.style.left = x + "px";
-        cat.style.top = (y + size * .14) + "px";
+        cat.style.top = y + size * 0.14 + "px";
         cat.style.setProperty("--cat-size", size + "px");
     }
 
@@ -115,23 +118,28 @@
         cinemaSound.play("cat");
         cat.dataset.moving = "true";
         const kitten = cat.querySelector(".kitten");
-        const hide = [{transform: "translateY(0)"}, {transform: "translateY(100%)"}];
-        if (!reducedMotion.matches) await kitten.animate(hide, {duration: 170, easing: "ease-in"}).finished;
+        const hide = [{ transform: "translateY(0)" }, { transform: "translateY(100%)" }];
+        if (!reducedMotion.matches)
+            await kitten.animate(hide, { duration: 170, easing: "ease-in" }).finished;
         seatNumber += 1 + Math.floor(Math.random() * (seats.length - 1));
         placeCat();
-        if (!reducedMotion.matches) await kitten.animate(hide.reverse(), {duration: 370, easing: "cubic-bezier(.2,.95,.3,1.16)"}).finished;
+        if (!reducedMotion.matches)
+            await kitten.animate(hide.reverse(), {
+                duration: 370,
+                easing: "cubic-bezier(.2,.95,.3,1.16)"
+            }).finished;
         delete cat.dataset.moving;
     });
 
-    page.addEventListener("pointermove", event => {
+    page.addEventListener("pointermove", (event) => {
         if (reducedMotion.matches || event.pointerType !== "mouse") return;
         const box = screen.getBoundingClientRect();
         const rect = cat.getBoundingClientRect();
         const dx = event.clientX - rect.left - rect.width / 2;
         const dy = event.clientY - rect.top - rect.height / 2;
-        const distance = Math.max(55, Math.hypot(dx,dy));
-        cat.style.setProperty("--gaze-x", 4.5 * dx / distance + "px");
-        cat.style.setProperty("--gaze-y", 2.5 * dy / distance + "px");
+        const distance = Math.max(55, Math.hypot(dx, dy));
+        cat.style.setProperty("--gaze-x", (4.5 * dx) / distance + "px");
+        cat.style.setProperty("--gaze-y", (2.5 * dy) / distance + "px");
         strip.style.setProperty("--mx", event.clientX - box.left + "px");
         strip.style.setProperty("--my", event.clientY - box.top + "px");
     });
@@ -174,77 +182,129 @@
         function light(x, y, r, strength) {
             glow(x, y, r * 8, r * 6, "#ff8a4042");
             glow(x, y, r * 3, r * 2, "#ff822e91");
-            fill(strength ? "#fff3d0" : "#ffa768", x - r, y, 2 * r, Math.max(1.5, r * .48));
+            fill(strength ? "#fff3d0" : "#ffa768", x - r, y, 2 * r, Math.max(1.5, r * 0.48));
         }
 
         // Tavan ve perdenin iki yanındaki kadife kıvrımlar.
         fill(gradient(0, 0, 0, base, ["#050509", lit ? "#29161c" : "#0d0b10", "#03030a"]), 0, 0, w, h);
-        glow(center, top, center * .95, top * 1.3, hue + (lit ? "54" : "2b"));
+        glow(center, top, center * 0.95, top * 1.3, hue + (lit ? "54" : "2b"));
         for (let side = 0; side < 2; side++) {
             ctx.save();
-            if (side) { ctx.translate(w, 0); ctx.scale(-1, 1); }
+            if (side) {
+                ctx.translate(w, 0);
+                ctx.scale(-1, 1);
+            }
             ctx.save();
             ctx.beginPath();
             ctx.rect(0, 0, edge, base + 10);
             ctx.clip();
             const fold = Math.max(14, Math.min(66, edge / 3.6));
-            for (let x = -fold * .65; x < edge + 6; x += fold) {
-                const shade = gradient(x, 0, x + fold, 0, lit ?
-                    ["#1f030b", "#4d0611", "#b81328", "#f23441", "#941222", "#480510", "#1f030b"] :
-                    ["#0b0207", "#28030f", "#690819", "#8b1120", "#490714", "#22040d", "#0b0207"]);
+            for (let x = -fold * 0.65; x < edge + 6; x += fold) {
+                const shade = gradient(
+                    x,
+                    0,
+                    x + fold,
+                    0,
+                    lit
+                        ? ["#1f030b", "#4d0611", "#b81328", "#f23441", "#941222", "#480510", "#1f030b"]
+                        : ["#0b0207", "#28030f", "#690819", "#8b1120", "#490714", "#22040d", "#0b0207"]
+                );
                 fill(shade, x, 0, fold + 1, base + 20);
             }
-            fill(gradient(0, 0, 0, base, ["#03040afc", "#0804096b", "#07071111", "#0603094d", "#030208ee"]), 0, 0, edge + 9, base + 22);
-            fill(gradient(0, 0, edge, 0, ["#03030aba", "#06020a20", "#07050c24"]), 0, 0, edge, base + 16);
-            glow(edge, (top + base) / 2, edge * .82, base * .64, hue + "24");
+            fill(
+                gradient(0, 0, 0, base, [
+                    "#03040afc",
+                    "#0804096b",
+                    "#07071111",
+                    "#0603094d",
+                    "#030208ee"
+                ]),
+                0,
+                0,
+                edge + 9,
+                base + 22
+            );
+            fill(
+                gradient(0, 0, edge, 0, ["#03030aba", "#06020a20", "#07050c24"]),
+                0,
+                0,
+                edge,
+                base + 16
+            );
+            glow(edge, (top + base) / 2, edge * 0.82, base * 0.64, hue + "24");
             ctx.restore();
             fill("#0a080d", edge - 10, top - 10, 24, screen.offsetHeight + 24);
             if (edge > 55) {
-                glow(edge - 16, base - 12, 52, screen.offsetHeight * .64, "#ff3b1666");
-                fill(gradient(0, top, 0, base, ["#ffb67c00","#ff9a5f99","#ffa366"]), edge - 16, top, 1.5, base - top);
+                glow(edge - 16, base - 12, 52, screen.offsetHeight * 0.64, "#ff3b1666");
+                fill(
+                    gradient(0, top, 0, base, ["#ffb67c00", "#ff9a5f99", "#ffa366"]),
+                    edge - 16,
+                    top,
+                    1.5,
+                    base - top
+                );
             }
             for (let i = 0; i < (w < 650 ? 3 : 4); i++) {
-                const x = center * (w < 650 ? .67 + i * .105 : .49 + i * .129);
-                const y = top * (w < 650 ? .47 + i * .14 : .11 + i * .186);
-                light(x, y, (4.8 - i * .85) * Math.min(w / 1000, 1.3), lit);
-                if (lit) glow(x, y, top * .75, top * .72, "#ffbd6940");
+                const x = center * (w < 650 ? 0.67 + i * 0.105 : 0.49 + i * 0.129);
+                const y = top * (w < 650 ? 0.47 + i * 0.14 : 0.11 + i * 0.186);
+                light(x, y, (4.8 - i * 0.85) * Math.min(w / 1000, 1.3), lit);
+                if (lit) glow(x, y, top * 0.75, top * 0.72, "#ffbd6940");
             }
             ctx.restore();
         }
         // Projektör merceği ve tavana yayılan ışık.
         if (w > 680 && top > 70) {
-            const lensY = top * .43;
-            glow(center, lensY, top * 1.6, top * .78, hue + "26");
-            glow(center, lensY, top * .33, top * .29, hue + "70");
-            glow(center, lensY, top * .14, top * .12, "#ffffffbd");
-            glow(center, lensY, top * .87, 1.8, "#edffffb0");
+            const lensY = top * 0.43;
+            glow(center, lensY, top * 1.6, top * 0.78, hue + "26");
+            glow(center, lensY, top * 0.33, top * 0.29, hue + "70");
+            glow(center, lensY, top * 0.14, top * 0.12, "#ffffffbd");
+            glow(center, lensY, top * 0.87, 1.8, "#edffffb0");
             glow(center, lensY, 7, 5, "#fffffffd");
             ctx.beginPath();
             ctx.moveTo(center, lensY);
-            ctx.lineTo(center - w * .14, top);
-            ctx.lineTo(center + w * .14, top);
+            ctx.lineTo(center - w * 0.14, top);
+            ctx.lineTo(center + w * 0.14, top);
             ctx.closePath();
             ctx.fillStyle = gradient(0, lensY, 0, top, [hue + "2b", hue + "02"]);
             ctx.fill();
         }
         // Işığın perdeden sahneye ve orta koridora yansıması.
-        fill(gradient(0, base, 0, h, ["#030309", "#211019", "#070409", "#060307"]), 0, base + 10, w, floor);
-        glow(center, base, w * .55, floor * .72, hue + (lit ? "85" : "4d"));
-        const stage = base + floor * .12;
+        fill(
+            gradient(0, base, 0, h, ["#030309", "#211019", "#070409", "#060307"]),
+            0,
+            base + 10,
+            w,
+            floor
+        );
+        glow(center, base, w * 0.55, floor * 0.72, hue + (lit ? "85" : "4d"));
+        const stage = base + floor * 0.12;
         fill(gradient(0, stage, 0, stage + 15, ["#030407", "#171019", "#030307"]), 0, stage, w, 15);
-        fill(gradient(0, 0, w, 0, ["#fc804900", "#f58555", "#ffcf98", "#f58555", "#fc804900"]), 0, stage, w, 1.5);
-        glow(center, stage, w * .37, 9, "#ff9c442e");
-        const gap = Math.min(floor * .27, w * .077);
-        const pitch = Math.max(31, Math.min(floor * .32, w * .155));
-        const aisle = t => gap * (1 + t * 1.45);
+        fill(
+            gradient(0, 0, w, 0, ["#fc804900", "#f58555", "#ffcf98", "#f58555", "#fc804900"]),
+            0,
+            stage,
+            w,
+            1.5
+        );
+        glow(center, stage, w * 0.37, 9, "#ff9c442e");
+        const gap = Math.min(floor * 0.27, w * 0.077);
+        const pitch = Math.max(31, Math.min(floor * 0.32, w * 0.155));
+        const aisle = (t) => gap * (1 + t * 1.45);
         for (let i = 0; i < 9; i++) {
-            const t = .16 + Math.pow(i / 9, 1.42) * .92;
+            const t = 0.16 + Math.pow(i / 9, 1.42) * 0.92;
             const y = base + floor * t;
             const half = aisle(t) * 1.15;
-            const step = Math.max(4, floor * (.012 + t * .043));
-            fill(gradient(0, y, 0, y + step, ["#311622","#110914","#040206"]), center - half, y, half * 2, step);
+            const step = Math.max(4, floor * (0.012 + t * 0.043));
+            fill(
+                gradient(0, y, 0, y + step, ["#311622", "#110914", "#040206"]),
+                center - half,
+                y,
+                half * 2,
+                step
+            );
             fill("#ffab6755", center - half, y, half * 2, 1);
-            for (const dir of [-1,1]) light(center + dir * half * .62, y + 2, Math.max(1.8, half * .040), true);
+            for (const dir of [-1, 1])
+                light(center + dir * half * 0.62, y + 2, Math.max(1.8, half * 0.04), true);
         }
 
         // Koltuklar arkadan öne doğru çizilir. Sıralar yaklaştıkça genişler.
@@ -256,26 +316,44 @@
             const back = new Path2D("M5 106 L3 25 Q3 7 18 4 Q50 -3 82 4 Q97 7 97 25 L95 106Z");
             ctx.fillStyle = "#030207";
             ctx.beginPath();
-            ctx.roundRect(-.5, 36, 101, 73, 9);
+            ctx.roundRect(-0.5, 36, 101, 73, 9);
             ctx.fill();
             ctx.fill(back);
             ctx.save();
             ctx.clip(back);
-            const velvet = lit ?
-                ["#f57161","#ce252c","#9a0a1d","#620813","#36030d"] :
-                ["#ff836c","#bd0e23","#710518","#350210","#120309"];
+            const velvet = lit
+                ? ["#f57161", "#ce252c", "#9a0a1d", "#620813", "#36030d"]
+                : ["#ff836c", "#bd0e23", "#710518", "#350210", "#120309"];
             fill(gradient(0, 0, 0, 76, velvet), 0, 0, 100, 110);
-            fill(gradient(0, 0, 100, 0, ["#09010ad9","#10020a18","#ff908110","#1f000510","#030105dd"]), 0, 0, 100, 110);
-            ctx.fillStyle = gradient(0, 8, 0, 86, lit ? ["#b31421","#700314","#23010a"] : ["#840b1c","#370310","#0a0205"]);
+            fill(
+                gradient(0, 0, 100, 0, [
+                    "#09010ad9",
+                    "#10020a18",
+                    "#ff908110",
+                    "#1f000510",
+                    "#030105dd"
+                ]),
+                0,
+                0,
+                100,
+                110
+            );
+            ctx.fillStyle = gradient(
+                0,
+                8,
+                0,
+                86,
+                lit ? ["#b31421", "#700314", "#23010a"] : ["#840b1c", "#370310", "#0a0205"]
+            );
             ctx.fill(new Path2D("M11 99 L10 34 Q9 15 20 13 Q50 6 80 13 Q91 15 90 34 L89 99Z"));
             ctx.lineWidth = 1.1;
             ctx.strokeStyle = "#1b020bb3";
             ctx.stroke(new Path2D("M10 85 L9 28 Q9 13 22 11 Q50 6 78 11 Q91 13 91 28 L90 85"));
             glow(50, 1, 54, 10, hue + "66");
-            fill(gradient(0, 0, 0, 68, ["#08031400","#06031161","#02030af9"]), 0, 0, 100, 104);
+            fill(gradient(0, 0, 0, 68, ["#08031400", "#06031161", "#02030af9"]), 0, 0, 100, 104);
             ctx.restore();
-            ctx.strokeStyle = gradient(0, 0, 0, 27, [hue + "c7", "#ff736338","#03010999"]);
-            ctx.lineWidth = .95;
+            ctx.strokeStyle = gradient(0, 0, 0, 27, [hue + "c7", "#ff736338", "#03010999"]);
+            ctx.lineWidth = 0.95;
             ctx.stroke(back);
             if (row >= 1) {
                 fill("#17040a", 43, 28, 14, 4);
@@ -284,24 +362,45 @@
             ctx.restore();
         }
         seats.length = 0;
-        const rows = [.205, .375, .6, .89];
-        for (const [row,t] of rows.entries()) {
+        const rows = [0.205, 0.375, 0.6, 0.89];
+        for (const [row, t] of rows.entries()) {
             const size = pitch * [1, 1.28, 1.64, 2.1][row];
-            for (const dir of [-1,1]) {
+            for (const dir of [-1, 1]) {
                 for (let offset = aisle(t) + size / 2; offset < center + size; offset += size) {
                     const x = center + offset * dir;
                     const curve = (offset / center) ** 2;
-                    const y = base + floor * (t - .102 * curve);
-                    seat(x - size / 2, y, size, row, -.048 * dir * curve);
-                    if (row >= 2 && offset + size * .45 < center && y < h - 12) {
-                        seats.push({x, y, size: Math.min(130, Math.max(49, size * .67))});
+                    const y = base + floor * (t - 0.102 * curve);
+                    seat(x - size / 2, y, size, row, -0.048 * dir * curve);
+                    if (row >= 2 && offset + size * 0.45 < center && y < h - 12) {
+                        seats.push({ x, y, size: Math.min(130, Math.max(49, size * 0.67)) });
                     }
                 }
             }
-            fill(gradient(0, base + floor * t, 0, base + floor * (t + .18), ["#02020a00", lit ? "#02020a08" : "#02020a18"]), 0, base + floor * t, w, floor);
+            fill(
+                gradient(0, base + floor * t, 0, base + floor * (t + 0.18), [
+                    "#02020a00",
+                    lit ? "#02020a08" : "#02020a18"
+                ]),
+                0,
+                base + floor * t,
+                w,
+                floor
+            );
         }
-        fill(gradient(0, 0, w, 0, ["#01010994","#06000000","#00000000","#02040a00","#01010994"]), 0, base, w, floor);
-        fill(gradient(0, h - floor * .45, 0, h, ["#04020b00","#03020896"]), 0, h - floor * .45, w, floor * .45);
+        fill(
+            gradient(0, 0, w, 0, ["#01010994", "#06000000", "#00000000", "#02040a00", "#01010994"]),
+            0,
+            base,
+            w,
+            floor
+        );
+        fill(
+            gradient(0, h - floor * 0.45, 0, h, ["#04020b00", "#03020896"]),
+            0,
+            h - floor * 0.45,
+            w,
+            floor * 0.45
+        );
         placeCat();
     }
 
@@ -310,7 +409,7 @@
     dust.setAttribute("aria-hidden", "true");
     for (let i = 0; i < 56; i++) {
         const mote = document.createElement("i");
-        const size = Math.random() * 2.2 + .7;
+        const size = Math.random() * 2.2 + 0.7;
         mote.style.left = Math.random() * 100 + "%";
         mote.style.top = Math.random() * 89 + "%";
         mote.style.width = mote.style.height = size + "px";
@@ -360,8 +459,14 @@
         track.style.transform = reel.style.transform = "";
         if (!reducedMotion.matches && remaining !== 0) {
             const timing = { duration: direction ? 560 : 240, easing: "cubic-bezier(.2,.75,.25,1)" };
-            track.animate([{ transform: `translateX(${remaining * 100}%)` }, { transform: "none" }], timing);
-            reel.animate([{ transform: `rotate(${-remaining * 144}deg)` }, { transform: "none" }], timing);
+            track.animate(
+                [{ transform: `translateX(${remaining * 100}%)` }, { transform: "none" }],
+                timing
+            );
+            reel.animate(
+                [{ transform: `rotate(${-remaining * 144}deg)` }, { transform: "none" }],
+                timing
+            );
         }
         schedule();
     }
@@ -386,17 +491,21 @@
     for (const button of controls.querySelectorAll("button")) {
         button.addEventListener("click", () => advance(Number(button.dataset.direction)));
         // Kaydırmadan hemen sonraki dokunuşta tarayıcı click olayını atlayabilir.
-        button.addEventListener("touchend", event => {
-            if (!event.cancelable || event.touches.length) return;
-            const touch = event.changedTouches[0];
-            if (button.contains(document.elementFromPoint(touch.clientX, touch.clientY))) {
-                event.preventDefault();
-                button.click();
-            }
-        }, { passive: false });
+        button.addEventListener(
+            "touchend",
+            (event) => {
+                if (!event.cancelable || event.touches.length) return;
+                const touch = event.changedTouches[0];
+                if (button.contains(document.elementFromPoint(touch.clientX, touch.clientY))) {
+                    event.preventDefault();
+                    button.click();
+                }
+            },
+            { passive: false }
+        );
     }
     document.addEventListener("visibilitychange", schedule);
-    document.addEventListener("keydown", event => {
+    document.addEventListener("keydown", (event) => {
         if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
         if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
             event.preventDefault();
@@ -404,15 +513,15 @@
         }
     });
 
-    reel.addEventListener("keydown", event => {
+    reel.addEventListener("keydown", (event) => {
         if (event.key !== "Enter" && event.key !== " ") return;
         event.preventDefault();
         if (!event.repeat) advance(1);
     });
-    reel.addEventListener("click", event => {
+    reel.addEventListener("click", (event) => {
         if (event.detail === 0) advance(1);
     });
-    screen.addEventListener("pointerdown", event => {
+    screen.addEventListener("pointerdown", (event) => {
         if (!event.isPrimary || event.button !== 0 || event.target.closest("button, a")) return;
         reelTap = reel.contains(event.target);
         pointer = event.pointerId;
@@ -421,7 +530,7 @@
         schedule();
     });
     let lastTick = 0;
-    strip.addEventListener("pointermove", event => {
+    strip.addEventListener("pointermove", (event) => {
         if (event.pointerId !== pointer) return;
         const previous = drag;
         if (Math.abs(event.clientX - origin) > 6) reelTap = false;

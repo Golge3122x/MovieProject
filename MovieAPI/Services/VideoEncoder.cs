@@ -64,13 +64,13 @@ public sealed class VideoEncoder(IWebHostEnvironment environment, IConfiguration
         throw new InvalidDataException("Video okunamadı. Geçerli bir MP4, MOV, MKV veya WebM dosyası seçin.");
     }
 
-    private async Task<(int Width, int Height, double Duration, bool Rotated)> Probe(string directory, CancellationToken token)
+    private async Task<(int Width, int Height, double Duration, bool Rotated, bool StandardFrameRate)> Probe(string directory, CancellationToken token)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
         timeout.CancelAfter(TimeSpan.FromMinutes(1));
         var output = new StringBuilder();
         await Run("ffprobe", directory, [.. InputOptions, "-select_streams", "V:0",
-            "-show_entries", "stream=width,height,sample_aspect_ratio:stream_side_data=rotation:format=duration",
+            "-show_entries", "stream=width,height,sample_aspect_ratio,avg_frame_rate:stream_side_data=rotation:format=duration",
             "-of", "json", "-i", "source"], line => output.AppendLine(line), timeout.Token);
 
         using var json = JsonDocument.Parse(output.ToString());
@@ -94,23 +94,40 @@ public sealed class VideoEncoder(IWebHostEnvironment environment, IConfiguration
             ? data.EnumerateArray().Select(item => item.TryGetProperty("rotation", out var r) ? r.GetInt32() : 0).FirstOrDefault(r => r != 0)
             : 0;
         if (angle % 180 != 0) (width, height) = (height, width);
-        return (width, height, duration, angle != 0);
+        // Hız bilinmiyorsa veya 30 fps üzerindeyse mevcut kalite profilini kullan.
+        var standardFrameRate = stream.TryGetProperty("avg_frame_rate", out var rate) &&
+            rate.GetString()?.Split('/') is [var numerator, var denominator] &&
+            int.TryParse(numerator, out var frames) && int.TryParse(denominator, out var seconds) &&
+            frames > 0 && seconds > 0 && frames <= 30L * seconds;
+        return (width, height, duration, angle != 0, standardFrameRate);
     }
 
-    private record Variant(int Width, int Height, int Rate)
+    private record Variant(int Width, int Height, int TargetKbps, int MaxKbps)
     {
         public string Prefix => $"{Height}p";
+
+        public static Variant Create(int width, int height, bool standardFrameRate)
+        {
+            // Yoğun sahneler için üst sınırı koruyup ortalama bit hızını azalt.
+            var (target, peak) = height switch
+            {
+                > 720 => (3500, 5200),
+                > 480 => (2050, 2900),
+                _ => (1050, 1400)
+            };
+            return new Variant(width, height, standardFrameRate ? target : peak * 85 / 100, peak);
+        }
     }
 
     public async Task<int> Encode(string directory, Action<int[], int> progress, CancellationToken token)
     {
-        var (width, height, duration, rotated) = await Probe(directory, token);
+        var (width, height, duration, rotated, standardFrameRate) = await Probe(directory, token);
         var top = Math.Min(height, Math.Min(1080, (int)(1920d * height / width))) / 2 * 2;
         if (top < 2) throw new InvalidDataException("Video en boy oranı desteklenmiyor.");
         var heights = new[] { top, 720, 480 }.Where(h => h <= top).Distinct().ToArray();
-        var variants = heights.Select(h => new Variant(
+        var variants = heights.Select(h => Variant.Create(
             Math.Max(2, (int)Math.Round(width * (double)h / height / 2) * 2), h,
-            h > 720 ? 5200 : h > 480 ? 2900 : 1400)).ToArray();
+            standardFrameRate)).ToArray();
 
         var output = Path.Combine(directory, "output");
         void Report(string line)
@@ -126,7 +143,7 @@ public sealed class VideoEncoder(IWebHostEnvironment environment, IConfiguration
             if (Directory.Exists(output)) Directory.Delete(output, true);
             Directory.CreateDirectory(output);
             progress(heights, 0);
-            await Run("ffmpeg", directory, Arguments(variants, hardware), Report, token);
+            await Run("ffmpeg", directory, Arguments(variants, hardware, standardFrameRate), Report, token);
             foreach (var variant in variants)
                 if (!File.Exists(Path.Combine(output, variant.Prefix + "_000000.ts")) ||
                     !File.Exists(Path.Combine(output, variant.Prefix + ".m3u8")))
@@ -145,14 +162,14 @@ public sealed class VideoEncoder(IWebHostEnvironment environment, IConfiguration
         var master = new StringBuilder("#EXTM3U\n#EXT-X-VERSION:6\n#EXT-X-INDEPENDENT-SEGMENTS\n");
         foreach (var variant in variants)
         {
-            master.AppendLine($"#EXT-X-STREAM-INF:BANDWIDTH={(variant.Rate + 160) * 1100},RESOLUTION={variant.Width}x{variant.Height}");
+            master.AppendLine($"#EXT-X-STREAM-INF:BANDWIDTH={(variant.MaxKbps + 160) * 1100},RESOLUTION={variant.Width}x{variant.Height}");
             master.AppendLine($"{variant.Prefix}.m3u8");
         }
         await File.WriteAllTextAsync(Path.Combine(output, "master.m3u8"), master.ToString(), token);
         return Math.Max(1, (int)Math.Round(duration));
     }
 
-    private static string[] Arguments(Variant[] variants, bool hardware)
+    private static string[] Arguments(Variant[] variants, bool hardware, bool standardFrameRate)
     {
         // Kaynak bir kez açılır. Aynı kareler birden çok HLS çıkışına dağıtılır.
         List<string> args = [.. InputOptions, "-nostdin", "-y", "-xerror", "-filter_threads", "1"];
@@ -166,12 +183,13 @@ public sealed class VideoEncoder(IWebHostEnvironment environment, IConfiguration
             args.AddRange(["-map", "0:V:0", "-map", "0:a:0?", "-map_metadata", "-1"]);
             if (hardware)
                 args.AddRange(["-vf", $"scale_qsv=w={v.Width}:h={v.Height}:format=nv12,setsar=1",
-                    "-c:v", "h264_qsv", "-preset", "faster", "-b:v", $"{v.Rate * 85 / 100}k", "-forced_idr", "1"]);
+                    "-c:v", "h264_qsv", "-preset", standardFrameRate ? "medium" : "faster",
+                    "-b:v", $"{v.TargetKbps}k", "-forced_idr", "1"]);
             else
                 args.AddRange(["-vf", $"scale={v.Width}:{v.Height},setsar=1", "-c:v", "libx264",
-                    "-threads:v", threads.ToString(), "-preset", "veryfast", "-crf", "21",
+                    "-threads:v", threads.ToString(), "-preset", "veryfast", "-crf", standardFrameRate ? "21.5" : "21",
                     "-pix_fmt", "yuv420p", "-sc_threshold", "0"]);
-            args.AddRange(["-maxrate", $"{v.Rate}k", "-bufsize", $"{v.Rate * 2}k",
+            args.AddRange(["-maxrate", $"{v.MaxKbps}k", "-bufsize", $"{v.MaxKbps * 2}k",
                 "-force_key_frames", "expr:gte(t,n_forced*4)", "-c:a", "aac", "-ac", "2", "-b:a", "128k",
                 "-f", "hls", "-hls_time", "4", "-hls_playlist_type", "vod", "-hls_flags", "independent_segments",
                 "-hls_segment_filename", $"output/{v.Prefix}_%06d.ts", $"output/{v.Prefix}.m3u8"]);

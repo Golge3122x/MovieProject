@@ -178,6 +178,8 @@ namespace MovieAPI.Controllers
                     typeChange: movieSave.TypeChange);
 
                 committed = true;
+                if (previous?.IsSeries == true && movieSave.IsSeries != false && previous.MovieName != movieSave.MovieName.Trim())
+                    await videos.OrganizeEpisodes(movieID: result.Result);
                 // Dosya silme ve kuyruk iptali SQL işlemi geri alınamayacak noktaya geldikten sonra yapılır.
                 foreach (var removed in result.Removed)
                 {

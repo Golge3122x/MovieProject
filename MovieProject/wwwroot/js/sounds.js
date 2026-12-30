@@ -1,17 +1,19 @@
 "use strict";
 
+/* exported cinemaSound */
 const cinemaSound = (() => {
     const soundButtons = document.querySelectorAll(".sound-toggle");
-    const sounds = new Map([...document.querySelectorAll("audio[data-sound]")]
-        .map(audio => [audio.dataset.sound, audio]));
-    const meows = ["cat", "cat-soft", "cat-short"].map(name => sounds.get(name));
+    const sounds = new Map(
+        [...document.querySelectorAll("audio[data-sound]")].map((audio) => [audio.dataset.sound, audio])
+    );
+    const meows = ["cat", "cat-soft", "cat-short"].map((name) => sounds.get(name));
     let nextMeow = 0;
 
     function play(name) {
         if (document.hidden || soundButtons[0].getAttribute("aria-pressed") !== "true") return;
         let audio = sounds.get(name);
         if (name === "cat") {
-            if (meows.some(clip => !clip.paused)) return;
+            if (meows.some((clip) => !clip.paused)) return;
             audio = meows[nextMeow];
             nextMeow = (nextMeow + 1) % meows.length;
         }
@@ -50,5 +52,5 @@ const cinemaSound = (() => {
     document.addEventListener("visibilitychange", () => {
         if (document.hidden) stopSounds();
     });
-    return { play, stop: name => sounds.get(name).pause() };
+    return { play, stop: (name) => sounds.get(name).pause() };
 })();

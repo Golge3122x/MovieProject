@@ -13,8 +13,7 @@ public readonly record struct VideoTarget(int ID, bool IsEpisode = false)
 }
 
 // Tek API örneği, tek kodlayıcı. Tamamlanan yüklemeler yeniden başlatmada diskten kuyruğa döner.
-public sealed class VideoQueue(IWebHostEnvironment environment, IConfiguration configuration,
-    IServiceScopeFactory scopes, VideoEncoder encoder, ILogger<VideoQueue> logger) : BackgroundService
+public sealed class VideoQueue : BackgroundService
 {
     // MovieID alanı eski job.json dosyalarıyla uyumlu kalır.
     private record Job(int MovieID, int UserID, string PreviousPath, Guid Version, int EpisodeID = 0)
@@ -23,8 +22,22 @@ public sealed class VideoQueue(IWebHostEnvironment environment, IConfiguration c
         public string Url => Target.Url(Version);
     }
 
-    private readonly string root = Path.GetFullPath(configuration["Videos:Directory"] ?? "App_Data/Videos",
-        environment.ContentRootPath);
+    private readonly string root;
+    private readonly EpisodeFolders episodes;
+    private readonly IServiceScopeFactory scopes;
+    private readonly VideoEncoder encoder;
+    private readonly ILogger<VideoQueue> logger;
+
+    public VideoQueue(IWebHostEnvironment environment, IConfiguration configuration,
+        IServiceScopeFactory scopes, VideoEncoder encoder, ILogger<VideoQueue> logger)
+    {
+        this.scopes = scopes;
+        this.encoder = encoder;
+        this.logger = logger;
+        root = Path.GetFullPath(configuration["Videos:Directory"] ?? "App_Data/Videos", environment.ContentRootPath);
+        episodes = new EpisodeFolders(Path.Combine(root, "episodes"), logger);
+    }
+
     private sealed class Entry(Job job, string stage)
     {
         public Job Job { get; } = job;
@@ -40,8 +53,24 @@ public sealed class VideoQueue(IWebHostEnvironment environment, IConfiguration c
     private readonly Dictionary<VideoTarget, Entry> active = [];
     private readonly Dictionary<VideoTarget, VideoState> finished = [];
     private string Work(Guid version) => Path.Combine(root, "work", version.ToString("N"));
-    public string Media(VideoTarget id, Guid version) =>
-        Path.Combine(root, id.IsEpisode ? "episodes" : "media", id.ID.ToString(), version.ToString("N"));
+    public string Media(VideoTarget id, Guid version) => id.IsEpisode
+        ? episodes.Media(id.ID, version)
+        : Path.Combine(root, "media", id.ID.ToString(), version.ToString("N"));
+
+    public async Task OrganizeEpisodes(int? movieID = null, int? episodeID = null)
+    {
+        try
+        {
+            using var scope = scopes.CreateScope();
+            var series = scope.ServiceProvider.GetRequiredService<ISeriesService>();
+            foreach (var row in await series.VideoLocations(movieID, episodeID))
+                episodes.Organize(row);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Bölüm klasörleri düzenlenemedi. Bir sonraki başlangıçta tekrar denenecek.");
+        }
+    }
 
     public VideoState? Status(VideoTarget id)
     {
@@ -133,8 +162,13 @@ public sealed class VideoQueue(IWebHostEnvironment environment, IConfiguration c
         }
     }
 
-    public override Task StartAsync(CancellationToken cancellationToken)
+    public override async Task StartAsync(CancellationToken cancellationToken)
     {
+        if (Directory.Exists(Path.Combine(root, "episodes")))
+        {
+            episodes.Index();
+            await OrganizeEpisodes();
+        }
         var folder = Directory.CreateDirectory(Path.Combine(root, "work"));
         foreach (var item in folder.GetDirectories().OrderBy(d => d.CreationTimeUtc))
         {
@@ -152,7 +186,7 @@ public sealed class VideoQueue(IWebHostEnvironment environment, IConfiguration c
             }
             catch (Exception ex) { logger.LogError(ex, "Video işi okunamadı: {Version}", version); }
         }
-        return base.StartAsync(cancellationToken);
+        await base.StartAsync(cancellationToken);
     }
 
     protected override Task ExecuteAsync(CancellationToken stoppingToken)
@@ -165,7 +199,6 @@ public sealed class VideoQueue(IWebHostEnvironment environment, IConfiguration c
             var job = entry.Job;
             var id = job.Target;
             var directory = Work(job.Version);
-            var media = Media(id, job.Version);
             bool encode;
             lock (gate)
             {
@@ -177,6 +210,8 @@ public sealed class VideoQueue(IWebHostEnvironment environment, IConfiguration c
             VideoState? result = null;
             try
             {
+                using var scope = scopes.CreateScope();
+                var series = id.IsEpisode ? scope.ServiceProvider.GetRequiredService<ISeriesService>() : null;
                 if (encode)
                 {
                     using var linked = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken, entry.Stop.Token);
@@ -195,15 +230,25 @@ public sealed class VideoQueue(IWebHostEnvironment environment, IConfiguration c
                         linked.Token.ThrowIfCancellationRequested();
                         entry.State = new("publishing", 99, JobID: job.Version);
                     }
-                    Directory.CreateDirectory(Path.GetDirectoryName(media)!);
-                    Directory.Move(Path.Combine(directory, "output"), media);
+                    var output = Path.Combine(directory, "output");
+                    if (series != null)
+                    {
+                        var row = (await series.VideoLocations(null, id.ID)).SingleOrDefault()
+                            ?? throw new InvalidDataException("Bölüm artık mevcut değil.");
+                        episodes.Store(row, job.Version, output);
+                    }
+                    else
+                    {
+                        var media = Media(id, job.Version);
+                        Directory.CreateDirectory(Path.GetDirectoryName(media)!);
+                        Directory.Move(output, media);
+                    }
                 }
-                using var scope = scopes.CreateScope();
                 bool saved;
                 string? obsolete;
-                if (id.IsEpisode)
+                if (series != null)
                 {
-                    saved = await scope.ServiceProvider.GetRequiredService<ISeriesService>().FinishVideo(id.ID, job.PreviousPath, job.Url,
+                    saved = await series.FinishVideo(id.ID, job.PreviousPath, job.Url,
                         int.Parse(await File.ReadAllTextAsync(Path.Combine(directory, "duration"))), job.UserID);
                     obsolete = job.PreviousPath;
                 }
@@ -216,7 +261,8 @@ public sealed class VideoQueue(IWebHostEnvironment environment, IConfiguration c
                 }
                 if (!saved)
                 {
-                    Cleanup(media);
+                    Cleanup(Media(id, job.Version));
+                    if (id.IsEpisode) episodes.RemoveEmpty(id.ID);
                     throw new InvalidDataException("Film veya yayın yetkisi değişti. Film bilgilerini kontrol edin.");
                 }
                 RetireMedia(id, obsolete);
@@ -246,6 +292,7 @@ public sealed class VideoQueue(IWebHostEnvironment environment, IConfiguration c
         try
         {
             Directory.Move(directory, trash);
+            if (id.IsEpisode) episodes.RemoveEmpty(id.ID);
             retired.Writer.TryWrite(trash);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

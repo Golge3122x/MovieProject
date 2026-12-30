@@ -1,0 +1,23 @@
+<dialog id="filters" aria-labelledby="filters-title">
+    <div class="filter-header">
+        <h2 id="filters-title">Filtreler</h2>
+        <span id="selection-count" role="status" hidden></span>
+        <button class="dismiss" data-close><svg class="icon"><use href="#close"/></svg><span class="visually-hidden">Filtreleri kapat</span></button>
+    </div>
+    <div class="filter-content">
+        <div id="catalog-filter" hidden></div>
+        <div class="heading-group">
+            <h3 id="categories-title">Kategoriler</h3>
+            <button class="secondary" data-action="random" disabled><svg class="icon" aria-hidden="true"><use href="#shuffle"/></svg>Rastgele seç</button>
+        </div>
+        <label class="search">
+            <svg class="icon" aria-hidden="true"><use href="#search"/></svg>
+            <input type="search" id="filter" placeholder="Kategori ara" maxlength="50" autocomplete="off" />
+        </label>
+        <div id="categories" class="category-options" role="group" aria-labelledby="categories-title" aria-live="polite"></div>
+    </div>
+    <div class="filter-actions">
+        <button class="link" data-action="all" disabled>Temizle</button>
+        <button class="primary" data-action="show-movies">Filmleri göster<svg class="icon" aria-hidden="true"><use href="#right"/></svg></button>
+    </div>
+</dialog>

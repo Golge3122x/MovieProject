@@ -1,0 +1,36 @@
+<header id="top">
+    <div class="wrap bar">
+        <partial name="_Brand" model="@("#anasayfa")" />
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+            <span class="visually-hidden">Menü</span>
+        </button>
+        <nav id="site-nav">
+            <a href="#anasayfa" aria-current="page">Ana Sayfa</a>
+            <a href="#filmler">Filmler ve diziler</a>
+            <partial name="_MotionControl" />
+            <button type="button" data-auth="register" class="menu-register">Kaydol</button>
+        </nav>
+        <div class="bar-actions">
+            <button class="search-shortcut" type="button" data-action="search" aria-keyshortcuts="/" aria-haspopup="dialog" aria-controls="catalog-search">
+                <svg class="icon" aria-hidden="true"><use href="#search"/></svg><span>Film, dizi, oyuncu ara</span><kbd aria-hidden="true">/</kbd>
+            </button>
+            <a href="#yonetim/vitrin" id="admin-link" hidden>
+                <svg class="icon" aria-hidden="true"><use href="#shield"/></svg><span>Admin Paneli</span>
+            </a>
+            <div class="guest" id="guest">
+                <button class="link" data-auth="login">Giriş yap</button>
+                <button class="primary" data-auth="register">Kaydol</button>
+            </div>
+            <div class="account" id="account" hidden>
+                <button class="link" id="account-toggle" aria-expanded="false" aria-controls="account-menu">
+                    <span class="avatar"></span><span class="username"></span><svg class="icon"><use href="#down"/></svg>
+                </button>
+                <div id="account-menu" hidden>
+                    <button data-action="profile"><svg class="icon"><use href="#person"/></svg>Hesabım</button>
+                    <button data-action="logout"><svg class="icon"><use href="#exit"/></svg>Çıkış Yap</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>

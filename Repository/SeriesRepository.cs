@@ -73,6 +73,21 @@ public sealed class SeriesRepository(IConfiguration configuration) : ISeriesRepo
             new { episodeID });
     }
 
+    public async Task<EpisodeVideoDTO[]> VideoLocations(int? movieID, int? episodeID)
+    {
+        using var db = Connect();
+        var rows = await db.QueryAsync<EpisodeVideoDTO>("""
+            SELECT m.MovieID, m.MovieName, s.SeasonNumber, e.EpisodeID, e.EpisodeNumber
+            FROM dbo.Episodes e
+            JOIN dbo.Seasons s ON s.SeasonID = e.SeasonID
+            JOIN dbo.Movies m ON m.MovieID = s.MovieID
+            WHERE (@MovieID IS NULL OR s.MovieID = @MovieID)
+              AND (@EpisodeID IS NULL OR e.EpisodeID = @EpisodeID)
+              AND (@EpisodeID IS NOT NULL OR NULLIF(e.VideoPath, N'') IS NOT NULL)
+            """, new { MovieID = movieID, EpisodeID = episodeID });
+        return rows.ToArray();
+    }
+
     public async Task<EpisodeVideoDTO[]> VideoTransfers(int[] activeIDs, bool includeReady, int activeUserID)
     {
         using var db = Connect();

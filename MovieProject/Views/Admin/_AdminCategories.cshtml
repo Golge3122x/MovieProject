@@ -1,0 +1,54 @@
+<section id="category-panel" aria-labelledby="category-admin-title">
+    <div class="panel-tools">
+        <label class="search">
+            <svg class="icon" aria-hidden="true"><use href="#search"/></svg>
+            <input type="search" id="category-filter" aria-keyshortcuts="/"
+                   placeholder="Kategori ara" maxlength="50" autocomplete="off" />
+            <kbd aria-hidden="true">/</kbd>
+        </label>
+        <label class="panel-sort">
+            <svg class="icon" aria-hidden="true"><use href="#sort"/></svg>
+            <select id="category-sort">
+                <option value="asc">A–Z</option>
+                <option value="desc">Z–A</option>
+            </select>
+            <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
+        </label>
+        <div class="view-switch" role="group">
+            <button type="button" aria-pressed="true" data-view="grid">
+                <span class="visually-hidden">Izgara görünümü</span>
+                <svg class="icon" aria-hidden="true"><use href="#grid"/></svg>
+            </button>
+            <button type="button" aria-pressed="false" data-view="list">
+                <span class="visually-hidden">Liste görünümü</span>
+                <svg class="icon" aria-hidden="true"><use href="#list"/></svg>
+            </button>
+        </div>
+        <button class="primary" type="button" data-action="new">
+            <svg class="icon" aria-hidden="true"><use href="#add"/></svg>
+            <span><span>Kategori </span>Ekle</span>
+        </button>
+    </div>
+    <div id="admin-categories" class="rows"></div>
+    <div id="category-pages" class="page-buttons" role="group" aria-labelledby="category-admin-title" hidden></div>
+</section>
+
+<dialog id="category" aria-labelledby="category-title">
+    <button class="dismiss" data-close><svg class="icon"><use href="#close"/></svg><span class="visually-hidden">Kapat</span></button>
+    <div class="category-body">
+        <span class="caption">Film kategorisi</span>
+        <h2 id="category-title"></h2>
+        <p class="error" role="alert"></p>
+        <form id="category-form">
+            <label>Kategori adı<input name="categoryName" maxlength="50" required autocomplete="off"/></label>
+            <div class="actions">
+                <button class="secondary" type="button" data-close>Vazgeç</button>
+                <button class="primary" type="submit">Kaydet</button>
+            </div>
+        </form>
+        <div class="actions">
+            <button class="secondary" data-close>Kapat</button>
+            <button class="primary" data-action="edit"><svg class="icon"><use href="#edit"/></svg>Düzenle</button>
+        </div>
+    </div>
+</dialog>

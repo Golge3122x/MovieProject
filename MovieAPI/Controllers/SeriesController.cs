@@ -64,6 +64,10 @@ public sealed class SeriesController(ISeriesService series, IMovieService movies
             var result = await save(model, path);
             if (result == null) return NotFound(new { errorMessage = "Kayıt bulunamadı. Listeyi yenileyin." });
             committed = true;
+            if (model is SeasonDTO { SeasonID: > 0 } season)
+                await videos.OrganizeEpisodes(movieID: season.MovieID);
+            if (model is EpisodeDTO { EpisodeID: > 0 } episode)
+                await videos.OrganizeEpisodes(episodeID: episode.EpisodeID);
             if (path != null) await posters.RemoveUnusedAsync(result.PreviousPhoto, movies);
             return Ok200(new { result.Result });
         }
