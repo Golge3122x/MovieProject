@@ -24,6 +24,10 @@
                 <svg class="icon" aria-hidden="true"><use href="#person"/></svg>Oyuncular
                 <span id="actor-count"></span>
             </a>
+            <a href="#yonetim/yonetmenler" id="directors-title">
+                <svg class="icon" aria-hidden="true"><use href="#clapper"/></svg>Yönetmenler
+                <span id="director-count"></span>
+            </a>
             <a href="#yonetim/kullanicilar" id="users-title">
                 <svg class="icon" aria-hidden="true"><use href="#people"/></svg>Kullanıcılar
                 <span id="user-count" role="status"></span>
@@ -47,7 +51,8 @@
         <partial name="_AdminShowcase" />
         <partial name="_AdminCategories" />
         <partial name="_AdminMovies" />
-        <partial name="_AdminActors" />
+        <partial name="_AdminPeople" model='@("actor")' />
+        <partial name="_AdminPeople" model='@("director")' />
         <partial name="_AdminUsers" />
     </div>
 </section>

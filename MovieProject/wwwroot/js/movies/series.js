@@ -42,6 +42,7 @@ export function createSeriesView(player) {
                 const image = new Image();
                 image.alt = "";
                 image.loading = "lazy";
+                image.referrerPolicy = "no-referrer";
                 image.src = src;
                 image.onerror = () => image.remove();
                 cover.append(image);

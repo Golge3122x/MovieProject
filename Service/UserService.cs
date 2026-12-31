@@ -48,7 +48,9 @@ namespace Service
         {
             return await _userRepository.UserDELETE(userID, activeUserID);
         }
-
-
+        public async Task<IEnumerable<UserLikedMovieListDTO>> UserLikedMovieLIST(int activeUserID)
+        {
+            return await _userRepository.UserLikedMovieLIST(activeUserID);
+        }
     }
 }

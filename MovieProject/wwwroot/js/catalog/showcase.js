@@ -16,6 +16,7 @@ export function automaticShowcase(films) {
 export function createShowcase() {
     const root = find(".showcase");
     const art = root.querySelector(".showcase-art");
+    const poster = root.querySelector(".showcase-poster");
     const meta = root.querySelector(".feature-meta");
     const title = find("#headline");
     const summary = root.querySelector(".feature-note");
@@ -32,34 +33,24 @@ export function createShowcase() {
     let paused = false;
     let touch;
 
-    // Yeni kapak yüklenirken sahne arka planının araya girmesini engelle.
+    // Afişin boyutunu CSS belirler. Aynı görselin ikinci kopyası arka planı renklendirir.
     function setArtwork(movie) {
-        const address = posterAddress(movie?.photoPath);
-        art.classList.toggle("loading", !!address);
-        if (!address) {
-            art.replaceChildren();
-            return;
+        poster.hidden = !movie;
+        art.replaceChildren();
+        if (!movie) return;
+
+        poster.href = "#film/" + movie.movieID;
+        poster.setAttribute("aria-label", movie.movieName + " detaylarını aç");
+        setPoster(poster, movie, false, () => art.replaceChildren());
+        const image = poster.querySelector("img");
+        if (image) {
+            image.fetchPriority = "high";
+            art.append(image.cloneNode());
         }
-        const image = new Image();
-        image.alt = "";
-        image.referrerPolicy = "no-referrer";
-        image.fetchPriority = "high";
-        image.onload = () => {
-            if (current !== movie) return;
-            image.classList.toggle("showcase-portrait", image.naturalHeight > image.naturalWidth);
-            art.replaceChildren(image);
-            art.classList.remove("loading");
-        };
-        image.onerror = () => {
-            if (current !== movie) return;
-            art.replaceChildren();
-            art.classList.remove("loading");
-        };
-        image.src = address;
     }
 
     function alignThumbnails(animate = false) {
-        if (!steps.clientWidth || steps.scrollWidth <= steps.clientWidth) return;
+        if (steps.childElementCount < 2 || steps.scrollWidth <= steps.clientWidth) return;
         const stride = steps.children[1].offsetLeft - steps.children[0].offsetLeft;
         const visible = Math.round(steps.clientWidth / stride);
         const first = Math.max(0, index - Math.floor((visible - 1) / 2));
@@ -77,6 +68,9 @@ export function createShowcase() {
             setArtwork(movie);
         }
         title.textContent = movie?.movieName || "Film arşivi";
+        root.querySelector(".feature-kind").textContent = movie?.isSeries
+            ? "Öne çıkan dizi"
+            : "Öne çıkan film";
         title.classList.toggle("long", title.textContent.length > 24);
         summary.textContent = movie?.description?.trim() || "";
         meta.hidden = !movie;
@@ -102,9 +96,14 @@ export function createShowcase() {
     }
 
     function refresh() {
-        if (catalog.busy || find("#home").hidden) return;
+        if (find("#home").hidden) return;
+        if (catalog.busy) {
+            if (!source?.length) root.setAttribute("aria-busy", "true");
+            return;
+        }
         const films = catalog.movies;
         root.hidden = !films.length;
+        root.setAttribute("aria-busy", "false");
         if (source === films && savedOrder === catalog.showcaseIds) {
             show(index);
             return;
@@ -133,7 +132,6 @@ export function createShowcase() {
         random.hidden = films.length < 2;
         controls.hidden = selection.length < 2;
         show(0);
-        root.setAttribute("aria-busy", "false");
     }
 
     function updatePlayback() {
@@ -171,7 +169,8 @@ export function createShowcase() {
         "touchstart",
         (event) => {
             touch =
-                event.touches.length === 1 && !event.target.closest("a,button")
+                event.touches.length === 1 &&
+                !event.target.closest(".feature-actions, .feature-controls")
                     ? event.touches[0]
                     : null;
         },

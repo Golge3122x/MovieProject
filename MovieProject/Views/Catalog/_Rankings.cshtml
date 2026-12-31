@@ -1,0 +1,42 @@
+<section id="rankings" class="wrap" aria-labelledby="rank-title" hidden>
+    <div class="rank-heading">
+        <h1 id="rank-title">En’ler</h1>
+        <div class="rank-kinds" role="group" aria-label="İçerik türü">
+            <a data-kind="">Tümü</a>
+            <a data-kind="filmler">Filmler</a>
+            <a data-kind="diziler">Diziler</a>
+        </div>
+    </div>
+    <div class="rank-tabs" role="navigation" aria-label="En’ler"></div>
+    <label class="rank-select">
+        <span class="visually-hidden">Liste seç</span>
+        <select id="rank-select"></select>
+        <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
+    </label>
+    <div class="rank-summary">
+        <span id="rank-count" role="status"></span>
+        <span id="rank-note"></span>
+    </div>
+    <div id="rank-state" role="status" hidden></div>
+    <ol id="rank-results"></ol>
+    <div id="rank-pages" class="page-buttons" role="group" aria-label="Liste sayfaları" hidden></div>
+    <template id="rank-item">
+        <li>
+            <a class="rank-entry">
+                <span class="rank-position" aria-hidden="true"></span>
+                <span class="poster"></span>
+                <div class="rank-details">
+                    <h2></h2>
+                    <div class="rank-meta">
+                        <span class="rank-rating"></span>
+                        <span class="rank-type"></span>
+                        <span class="rank-genres"></span>
+                    </div>
+                    <p></p>
+                </div>
+                <span class="rank-value"></span>
+                <svg class="icon rank-arrow" aria-hidden="true"><use href="#right"/></svg>
+            </a>
+        </li>
+    </template>
+</section>

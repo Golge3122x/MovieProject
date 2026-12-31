@@ -115,5 +115,21 @@ namespace MovieAPI.Controllers
         }
         #endregion
 
+        #region ..: USER LIKED MOVIE LIST :..
+        [HttpGet]
+        [Authorize]
+        public async Task<IActionResult> UserLikedMoviesList()
+        {
+            try
+            {
+                var result = await _userService.UserLikedMovieLIST(ActiveUserID);
+                return Ok200(result);
+            }
+            catch (Exception ex)
+            {
+                return HandleException(ex);
+            }
+        } 
+        #endregion
     }
 }

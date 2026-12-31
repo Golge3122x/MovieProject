@@ -26,8 +26,8 @@ export function createReactions() {
     }
 
     function renderCounts(movie) {
-        likeCount.textContent = movie.likeCount;
-        dislikeCount.textContent = movie.dislikeCount;
+        likeCount.textContent = movie.likeCount ?? 0;
+        dislikeCount.textContent = movie.dislikeCount ?? 0;
     }
 
     function setReactionBusy(busy) {
@@ -72,6 +72,7 @@ export function createReactions() {
             } else {
                 await reactionsService.save(movieID, isLike);
             }
+            window.dispatchEvent(new Event("movie-activity-changed"));
             if (request !== reactionRevision) return;
             currentReaction = next;
             renderReaction();

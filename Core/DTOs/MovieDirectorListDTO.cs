@@ -10,5 +10,7 @@ namespace Core.DTOs
     {
         public int DirectorID { get; set; }
         public int MovieID { get; set; }
+        public string? FullName { get; set; }
+        public string? PhotoPath { get; set; }
     }
 }

@@ -32,6 +32,20 @@ namespace Repository
             }
         }
 
+        public async Task<IEnumerable<MovieActivityDTO>> ActivityList()
+        {
+            using var con = new SqlConnection(_connectionString);
+            return await con.QueryAsync<MovieActivityDTO>("""
+                SELECT m.MovieID, m.LikeCount, m.DislikeCount, COALESCE(c.CommentCount, 0) AS CommentCount
+                FROM dbo.Movies m
+                LEFT JOIN (
+                    SELECT MovieID, COUNT(*) AS CommentCount
+                    FROM dbo.Comments
+                    GROUP BY MovieID
+                ) c ON c.MovieID = m.MovieID
+                """);
+        }
+
         public async Task<MovieDTO> MovieSELECT(int movieID)
         {
             using (var con = new SqlConnection(_connectionString))
@@ -44,7 +58,7 @@ namespace Repository
             }
         }
 
-        public async Task<MovieSaveResult> MovieSAVE(int movieID, string movieName, string description, string photoPath, string videoPath, decimal movieIMDBPoint, int activeUserID, int[]? categoryIDs = null, MovieRoleDTO[]? cast = null, bool? isSeries = null, MovieTypeChange? typeChange = null)
+        public async Task<MovieSaveResult> MovieSAVE(int movieID, string movieName, string description, string photoPath, string videoPath, decimal movieIMDBPoint, int activeUserID, int[]? categoryIDs = null, MovieRoleDTO[]? cast = null, bool? isSeries = null, MovieTypeChange? typeChange = null, int[]? directorIDs = null)
         {
             using (var con = new SqlConnection(_connectionString))
             {
@@ -79,6 +93,8 @@ namespace Repository
                 }
                 if (cast != null)
                     await SaveCast(con, transaction, saved.Result, activeUserID, cast);
+                if (directorIDs != null)
+                    await SaveDirectors(con, transaction, saved.Result, activeUserID, directorIDs);
                 if (categoryIDs != null)
                     await SaveCategories(con, transaction, saved.Result, activeUserID, categoryIDs);
                 await transaction.CommitAsync();
@@ -160,6 +176,23 @@ namespace Repository
                     transaction, commandType: CommandType.StoredProcedure);
         }
 
+        private static async Task SaveDirectors(SqlConnection con, SqlTransaction transaction, int movieID, int activeUserID, int[] directorIDs)
+        {
+            var current = await con.QueryAsync<int>(
+                "SELECT DirectorID FROM dbo.MovieDirectors WITH (UPDLOCK, HOLDLOCK) WHERE MovieID = @movieID",
+                new { movieID }, transaction);
+
+            foreach (var id in current.Except(directorIDs))
+                await con.ExecuteAsync("dbo.spMovieDirectorsDELETE",
+                    new { ActiveUserID = activeUserID, MovieID = movieID, DirectorID = id },
+                    transaction, commandType: CommandType.StoredProcedure);
+
+            foreach (var id in directorIDs.Except(current))
+                await con.ExecuteAsync("dbo.spMovieDirectorsSAVE",
+                    new { ActiveUserID = activeUserID, MovieID = movieID, DirectorID = id, IsNew = true },
+                    transaction, commandType: CommandType.StoredProcedure);
+        }
+
         private static async Task SaveCategories(SqlConnection con, SqlTransaction transaction, int movieID, int activeUserID, int[] categoryIDs)
         {
             var current = await con.QueryAsync<int>(
@@ -182,7 +215,14 @@ namespace Repository
         {
             using var con = new SqlConnection(_connectionString);
             return await con.ExecuteScalarAsync<bool>(
-                "SELECT CASE WHEN EXISTS (SELECT 1 FROM dbo.Movies WHERE PhotoPath = @PhotoPath) OR EXISTS (SELECT 1 FROM dbo.Actors WHERE PhotoPath = @PhotoPath) OR EXISTS (SELECT 1 FROM dbo.Seasons WHERE PhotoPath = @PhotoPath) OR EXISTS (SELECT 1 FROM dbo.Episodes WHERE PhotoPath = @PhotoPath) THEN 1 ELSE 0 END",
+                """
+                SELECT CASE WHEN EXISTS (SELECT 1 FROM dbo.Movies WHERE PhotoPath = @PhotoPath)
+                    OR EXISTS (SELECT 1 FROM dbo.Actors WHERE PhotoPath = @PhotoPath)
+                    OR EXISTS (SELECT 1 FROM dbo.Directors WHERE PhotoPath = @PhotoPath)
+                    OR EXISTS (SELECT 1 FROM dbo.Seasons WHERE PhotoPath = @PhotoPath)
+                    OR EXISTS (SELECT 1 FROM dbo.Episodes WHERE PhotoPath = @PhotoPath)
+                    THEN 1 ELSE 0 END
+                """,
                 new { PhotoPath = photoPath });
         }
 
@@ -231,6 +271,7 @@ namespace Repository
                 using var transaction = con.BeginTransaction("Transaction1");
                 var media = await con.QuerySingleAsync<RemovedMedia>(
                     "SELECT VideoPath, PendingVideoPath FROM dbo.Movies WITH (UPDLOCK) WHERE MovieID = @MovieID", parameters, transaction);
+                await con.ExecuteAsync("DELETE FROM dbo.MovieDirectors WHERE MovieID = @MovieID", parameters, transaction);
                 await con.ExecuteAsync("DELETE FROM dbo.MovieActors WHERE MovieID = @MovieID", parameters, transaction);
                 var result = await con.QuerySingleAsync<MovieSaveResult>(SP_MOVIE_DELETE, parameters, transaction,
                     commandType: CommandType.StoredProcedure);

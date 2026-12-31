@@ -17,5 +17,6 @@ namespace Core.IService
         Task<UserDTO> UserSELECT(int userID);
         Task<ResultDTO> UserSAVE(int activeUserId, int userID, string userName, string firstName, string lastName, string email, string? password, bool? roleID = null);
         Task<ResultDTO> UserDELETE(int userID, int activeUserID);
+        Task<IEnumerable<UserLikedMovieListDTO>> UserLikedMovieLIST(int activeUserID);
     }
 }

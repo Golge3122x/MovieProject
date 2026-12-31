@@ -16,6 +16,15 @@ export function detail(id) {
     }).then(readData, requestFailed);
 }
 
+export function likedMovies() {
+    return $.ajax({
+        ...authenticatedRequest,
+        url: baseUrl + "users/liked-movies",
+        method: "GET",
+        cache: false
+    }).then(readData, requestFailed);
+}
+
 export function update(userID, { firstName, lastName, userName, email, roleID }) {
     return $.ajax({
         ...authenticatedRequest,

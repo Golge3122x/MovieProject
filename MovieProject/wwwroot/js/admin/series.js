@@ -2,14 +2,19 @@ import { posterAddress } from "../catalog/poster.js";
 import { askRemove } from "../core/confirmation.js";
 import { episodeKey } from "../core/media.js";
 import { session } from "../core/session.js";
-import { find, onSubmit, showError } from "../core/ui.js";
+import { find, onSubmit, retry, showError } from "../core/ui.js";
 import { episodeDetails, seasonTitle } from "../core/episode-format.js";
 import * as seriesService from "../services/series.js";
-import { maxImageBytes, validVideo } from "./uploads.js";
+import { validImage, validVideo } from "./uploads.js";
 
 export function createAdminSeries(videos) {
-    const manager = find("#series-manager");
-    const editor = find("#part-editor");
+    const dialog = find("#movie-editor");
+    const library = find("#series-library");
+    const seasonBrowser = find("#season-browser");
+    const media = find("#content-media");
+    const newSeason = find("#new-season");
+    const feedback = find("#series-feedback");
+    const clearPhoto = find("#part-clear-cover");
     const form = find("#part-form");
     const fields = form.elements;
     const select = find("#manage-season");
@@ -26,6 +31,10 @@ export function createAdminSeries(videos) {
     let kind;
     let request = 0;
     let preview;
+    let parentID;
+    let returnFocus;
+    let scrollTop = 0;
+    const active = () => !!movie && dialog.open && session?.admin;
     const current = () => seasons.find((s) => s.seasonID === Number(select.value));
 
     function action(label, run, style = "secondary") {
@@ -34,12 +43,15 @@ export function createAdminSeries(videos) {
         button.type = "button";
         button.textContent = label;
         button.addEventListener("click", async () => {
-            showError(manager);
-            button.disabled = true;
+            showError(dialog);
+            const target = movie;
             try {
-                await run();
+                const task = run();
+                if (!task) return;
+                button.disabled = true;
+                await task;
             } catch (error) {
-                showError(manager, error.message);
+                if (target === movie) showError(dialog, error.message);
             } finally {
                 button.disabled = false;
             }
@@ -49,6 +61,7 @@ export function createAdminSeries(videos) {
 
     function remove(isEpisode, item) {
         const season = current();
+        const target = movie;
         const text = isEpisode
             ? "“" + item.episodeName + "” ve bölüm videosu silinecek."
             : seasonTitle(season) + " ve bu sezondaki tüm bölüm ve videolar silinecek.";
@@ -59,6 +72,8 @@ export function createAdminSeries(videos) {
             );
             for (const episode of isEpisode ? [item] : season.episodes)
                 videos.forget(episodeKey(episode.episodeID));
+            if (movie !== target) return;
+            feedback.textContent = isEpisode ? "Bölüm silindi." : "Sezon silindi.";
             await refresh(season.seasonID);
         });
     }
@@ -92,10 +107,15 @@ export function createAdminSeries(videos) {
                 action(
                     episode.isPublished ? "Yayından kaldır" : "Yayımla",
                     async () => {
+                        const target = movie;
                         await seriesService.publish(episode.episodeID, !episode.isPublished);
                         videos.forget(episodeKey(episode.episodeID));
                         videos.refreshTransfers();
-                        await refresh(episode.seasonID);
+                        if (target !== movie) return;
+                        feedback.textContent = episode.isPublished
+                            ? "Bölüm yayından kaldırıldı."
+                            : "Bölüm yayımlandı.";
+                        await refresh();
                     },
                     episode.isPublished ? "secondary" : "primary"
                 )
@@ -112,57 +132,92 @@ export function createAdminSeries(videos) {
     function render() {
         const season = current();
         find("#season-content").hidden = !season;
+        if (!season) rows.replaceChildren();
         select.disabled = !season;
+        newSeason.hidden = false;
         message.hidden = !!season;
         message.textContent = season ? "" : "İlk sezonu ekleyerek bölümleri oluşturmaya başlayın.";
         if (!season) return;
         const count = season.episodes.length;
-        find("#managed-count").textContent = count + " bölüm";
+        const published = season.episodes.filter((e) => e.isPublished).length;
+        find("#managed-count").textContent = count + " toplam · " + published + " yayında";
         rows.replaceChildren(...season.episodes.map(row));
         if (!count) rows.textContent = "Henüz bölüm eklenmedi.";
     }
 
     async function refresh(selectedID) {
-        if (!manager.open || !session?.admin) return;
+        if (!active()) return;
         const id = ++request;
         const target = movie.movieID;
-        showError(manager);
         try {
             const result = await seriesService.manage(target);
-            if (id !== request || !manager.open) return;
+            if (id !== request || !active()) return;
             seasons = result;
             selectedID ??= Number(select.value);
             select.replaceChildren(...seasons.map((s) => new Option(seasonTitle(s), s.seasonID)));
             if (seasons.some((s) => s.seasonID === selectedID)) select.value = String(selectedID);
-            if (editor.open && kind === "Episode" && part) {
+            if (!form.hidden && kind === "Episode" && part) {
                 part = current()?.episodes.find((e) => e.episodeID === part.episodeID) ?? part;
                 updateVideo();
             }
             render();
         } catch (error) {
-            if (id === request) {
-                message.hidden = true;
-                showError(manager, error.message);
-            }
+            if (id !== request || !active()) return;
+            newSeason.hidden = true;
+            find("#season-content").hidden = true;
+            message.hidden = false;
+            retry(message, "Sezonlar yüklenemedi. " + error.message, () => refresh(selectedID), "link");
         }
     }
 
     function open(item) {
+        if (movie?.movieID === item.movieID) return;
+        close();
         movie = item;
-        seasons = [];
-        select.replaceChildren();
-        find("#series-name").textContent = item.movieName;
+        library.hidden = false;
+        newSeason.hidden = true;
         find("#season-content").hidden = true;
-        select.disabled = true;
         message.hidden = false;
         message.textContent = "Sezonlar yükleniyor…";
-        manager.showModal();
         refresh();
+    }
+
+    function listView() {
+        if (preview) URL.revokeObjectURL(preview);
+        preview = null;
+        part = kind = parentID = null;
+        form.reset();
+        form.hidden = true;
+        seasonBrowser.hidden = false;
+        find("#part-actions").hidden = true;
+        find("#movie-actions").hidden = false;
+        media.scrollTop = scrollTop;
+        if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
+        returnFocus = null;
+    }
+
+    function close() {
+        if (!movie) return;
+        ++request;
+        library.hidden = true;
+        feedback.textContent = "";
+        movie = null;
+        seasons = [];
+        rows.replaceChildren();
+        select.replaceChildren();
+        if (!form.hidden) listView();
+    }
+
+    function cancelEdit() {
+        if (dialog.ariaBusy === "true") return;
+        showError(dialog);
+        listView();
     }
 
     function updatePhoto() {
         if (preview) URL.revokeObjectURL(preview);
         const selected = photo.files[0];
+        clearPhoto.hidden = !selected;
         preview = selected && URL.createObjectURL(selected);
         const path = preview || posterAddress(part?.photoPath);
         cover.hidden = !path;
@@ -174,13 +229,13 @@ export function createAdminSeries(videos) {
 
     function updateVideo() {
         const job = videos.job(episodeKey(part?.episodeID));
-        const active = videos.busy(job?.value);
-        find("#part-pick-video").hidden = active;
+        const processing = videos.busy(job?.value);
+        find("#part-pick-video").hidden = processing;
         find("#part-pick-video").textContent =
             part?.videoPath || file.files[0] ? "Videoyu değiştir" : "Video seç";
-        if (removeVideo) removeVideo.hidden = active || !!file.files[0] || !part?.videoPath;
-        if (clearVideo) clearVideo.hidden = active || !file.files[0];
-        find("#part-video-note").textContent = active
+        removeVideo.hidden = processing || !!file.files[0] || !part?.videoPath;
+        clearVideo.hidden = processing || !file.files[0];
+        find("#part-video-note").textContent = processing
             ? job.info.textContent
             : file.files[0]?.name ||
               (part?.videoPath
@@ -191,8 +246,12 @@ export function createAdminSeries(videos) {
     function edit(type, value) {
         kind = type;
         part = value;
+        feedback.textContent = "";
+        returnFocus = document.activeElement;
+        scrollTop = media.scrollTop;
+        parentID = current()?.seasonID;
         form.reset();
-        showError(editor);
+        showError(dialog);
         const episode = type === "Episode";
         const season = current();
         const items = episode ? season.episodes : seasons;
@@ -212,13 +271,21 @@ export function createAdminSeries(videos) {
         find("#part-score").hidden = find("#part-media").hidden = !episode;
         updatePhoto();
         updateVideo();
-        editor.showModal();
-        fields.title.focus();
+        seasonBrowser.hidden = true;
+        form.hidden = false;
+        find("#movie-actions").hidden = true;
+        find("#part-actions").hidden = false;
+        find("#save-part").textContent = episode ? "Bölümü kaydet" : "Sezonu kaydet";
+        media.scrollTop = 0;
+        fields.title.focus({ preventScroll: true });
     }
 
     onSubmit(form, async () => {
+        if (!active() || form.hidden) return;
+        const target = movie;
         const episode = kind === "Episode";
-        const season = current();
+        const season = seasons.find((item) => item.seasonID === parentID);
+        if (episode && !season) throw new Error("Sezon bulunamadı. Listeyi yenileyip tekrar dene.");
         const number = Number(fields.number.value);
         const title = fields.title.value.trim();
         const data = {
@@ -243,8 +310,18 @@ export function createAdminSeries(videos) {
         const video = file.files[0];
         if (video && !validVideo(video))
             throw new Error("En fazla 20 GB boyutunda bir MP4, MOV, MKV veya WebM seçin.");
-        if (photo.files[0]?.size > maxImageBytes) throw new Error("Fotoğraf en fazla 5 MB olabilir.");
+        if (photo.files[0] && !validImage(photo.files[0]))
+            throw new Error("En fazla 5 MB boyutunda JPG, PNG veya WebP seç.");
+        const siblings = episode ? season.episodes : seasons;
+        const numberKey = episode ? "episodeNumber" : "seasonNumber";
+        if (part?.[numberKey] !== number && siblings.some((item) => item[numberKey] === number))
+            throw new Error(
+                episode
+                    ? "Bu bölüm numarası zaten kullanılıyor."
+                    : "Bu sezon numarası zaten kullanılıyor."
+            );
         const saved = await seriesService.savePart(kind, data, photo.files[0]);
+        if (target !== movie || !active()) return;
         if (episode && video)
             videos.start(
                 episodeKey(saved.result),
@@ -253,12 +330,17 @@ export function createAdminSeries(videos) {
                 movie.movieID
             );
         else if (part) videos.refreshTransfers();
-        editor.close();
+        listView();
+        feedback.textContent = episode ? "Bölüm kaydedildi." : "Sezon kaydedildi.";
         await refresh(episode ? season.seasonID : saved.result);
+        if (target !== movie) return;
+        const updated = rows.querySelector('[data-episode="' + saved.result + '"]');
+        if (episode && updated) updated.scrollIntoView({ block: "nearest" });
+        else media.scrollTop = 0;
     });
 
     videos.changes.addEventListener("update", ({ detail }) => {
-        if (!manager.open) return;
+        if (!active()) return;
         if (detail.value.stage === "ready") {
             if (seasons.some((s) => s.episodes.some((e) => episodeKey(e.episodeID) === detail.id)))
                 refresh();
@@ -266,7 +348,7 @@ export function createAdminSeries(videos) {
         }
         const episode = current()?.episodes.find((e) => episodeKey(e.episodeID) === detail.id);
         if (!episode) return;
-        if (editor.open && part === episode) updateVideo();
+        if (!form.hidden && part === episode) updateVideo();
         const element = rows.querySelector('[data-episode="' + episode.episodeID + '"]');
         if (element && videos.busy(detail.value) && element.dataset.stage === detail.value.stage)
             element.querySelector("span").textContent = videos.job(detail.id).info.textContent;
@@ -282,11 +364,11 @@ export function createAdminSeries(videos) {
     find("#new-episode").addEventListener("click", () => edit("Episode"));
     find("#part-pick-cover").addEventListener("click", () => photo.click());
     find("#part-pick-video").addEventListener("click", () => file.click());
-    clearVideo?.addEventListener("click", () => {
+    clearVideo.addEventListener("click", () => {
         file.value = "";
         updateVideo();
     });
-    removeVideo?.addEventListener("click", () => {
+    removeVideo.addEventListener("click", () => {
         if (kind !== "Episode" || !part?.videoPath) return;
         const episode = part;
         videos.askDelete(
@@ -294,26 +376,49 @@ export function createAdminSeries(videos) {
             episode.episodeName,
             episode.videoPath,
             async () => {
-                Object.assign(episode, { videoPath: null, isPublished: false, durationSeconds: null });
+                if (!active() || part?.episodeID !== episode.episodeID) return;
+                Object.assign(part, { videoPath: null, isPublished: false, durationSeconds: null });
                 updateVideo();
                 render();
                 await refresh();
             }
         );
     });
-    photo.addEventListener("change", updatePhoto);
-    file.addEventListener("change", updateVideo);
-    select.addEventListener("change", render);
-    editor.addEventListener("close", () => {
-        if (preview) URL.revokeObjectURL(preview);
-        preview = null;
-        form.reset();
+    clearPhoto.addEventListener("click", () => {
+        photo.value = "";
+        updatePhoto();
     });
-    return {
-        open,
-        close() {
-            if (editor.open) editor.close();
-            if (manager.open) manager.close();
+    cover.addEventListener("error", () => {
+        cover.hidden = true;
+        find("#part-cover-note").textContent = "Kapak önizlemesi yüklenemedi.";
+    });
+    photo.addEventListener("change", () => {
+        showError(dialog);
+        if (photo.files[0] && !validImage(photo.files[0])) {
+            photo.value = "";
+            showError(dialog, "En fazla 5 MB boyutunda JPG, PNG veya WebP seç.");
         }
-    };
+        updatePhoto();
+    });
+    file.addEventListener("change", () => {
+        showError(dialog);
+        if (file.files[0] && !validVideo(file.files[0])) {
+            file.value = "";
+            showError(dialog, "En fazla 20 GB boyutunda bir MP4, MOV, MKV veya WebM seç.");
+        }
+        updateVideo();
+    });
+    select.addEventListener("change", () => {
+        feedback.textContent = "";
+        showError(dialog);
+        render();
+    });
+    find("#cancel-part").addEventListener("click", cancelEdit);
+    find("#back-to-seasons").addEventListener("click", cancelEdit);
+    dialog.addEventListener("cancel", (event) => {
+        if (form.hidden) return;
+        event.preventDefault();
+        cancelEdit();
+    });
+    return { open, close };
 }

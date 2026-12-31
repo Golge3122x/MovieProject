@@ -1,16 +1,17 @@
 import { find, retry } from "../core/ui.js";
 import * as actorsService from "../services/actors.js";
+import * as directorsService from "../services/directors.js";
 import { showFilteredMovies } from "./filters.js";
 import { catalog, moviePreview } from "./movies.js";
 import { setPortrait } from "./portrait.js";
 
-function createActorProfile() {
+function createPersonProfile() {
     const profile = find("#actor-profile");
     const films = find("#actor-films");
     const bio = find(".actor-bio");
     const date = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" });
     let profileRequest = 0;
-    let profileActor;
+    let currentPerson;
 
     function filmLink(movie, character) {
         const link = document.createElement("a");
@@ -23,8 +24,8 @@ function createActorProfile() {
     }
 
     function refreshFilms() {
-        if (!profile.open || !profileActor) return;
-        const { roles } = profileActor;
+        if (!profile.open || !currentPerson) return;
+        const { roles } = currentPerson;
         const matches = catalog.movies.filter((movie) => roles.has(movie.movieID));
         const preview = matches.slice(0, 3).map((movie) => filmLink(movie, roles.get(movie.movieID)));
         films.querySelector("div").replaceChildren(...preview);
@@ -33,41 +34,47 @@ function createActorProfile() {
     }
 
     find("#show-actor-films").addEventListener("click", () => {
-        if (!profileActor) return;
+        if (!currentPerson) return;
         profile.close();
-        showFilteredMovies({ actor: profileActor });
+        showFilteredMovies({ person: currentPerson });
     });
 
-    async function openProfile(actor) {
+    async function openProfile(person) {
+        const director = person.directorID != null;
+        const title = director ? "Yönetmen" : "Oyuncu";
+        films.querySelector("h3").textContent = director ? "Yönettiği yapımlar" : "Rol aldığı yapımlar";
+        find("#profile-role").textContent = title;
         const request = ++profileRequest;
-        profileActor = null;
-        find("#actor-profile-name").textContent = actor.fullName;
-        setPortrait(profile.querySelector(".portrait"), actor);
+        currentPerson = null;
+        find("#actor-profile-name").textContent = person.fullName;
+        setPortrait(profile.querySelector(".portrait"), person);
         find("#actor-birth").textContent = "";
-        bio.textContent = "Oyuncu bilgileri yükleniyor…";
+        bio.textContent = title + " bilgileri yükleniyor…";
         films.hidden = true;
         if (!profile.open) profile.showModal();
         profile.scrollTop = 0;
         try {
-            const details = await actorsService.detail(actor.actorID);
+            const details = director
+                ? await directorsService.detail(person.directorID)
+                : await actorsService.detail(person.actorID);
             if (!profile.open || request !== profileRequest) return;
             if (details.birthDate) {
                 const birthday = new Date(details.birthDate.slice(0, 10) + "T00:00:00");
                 find("#actor-birth").textContent = "Doğum tarihi · " + date.format(birthday);
             }
-            bio.textContent = details.biography?.trim() || "Bu oyuncu için henüz biyografi eklenmedi.";
-            profileActor = {
-                ...actor,
+            bio.textContent = details.biography?.trim() || "Henüz biyografi eklenmedi.";
+            currentPerson = {
+                ...person,
                 roles: new Map(details.films.map((role) => [role.movieID, role.characterName]))
             };
             refreshFilms();
         } catch {
             if (request === profileRequest)
-                retry(bio, "Profil yüklenemedi.", () => openProfile(actor), "link");
+                retry(bio, "Profil yüklenemedi.", () => openProfile(person), "link");
         }
     }
 
     return { openProfile, refreshFilms };
 }
 
-export const actorProfile = createActorProfile();
+export const personProfile = createPersonProfile();

@@ -17,6 +17,7 @@
         [Range(0, 10)]
         public decimal MovieIMDBPoint { get; set; }
         public int[]? CategoryIDs { get; set; }
+        public int[]? DirectorIDs { get; set; }
         public Core.DTOs.MovieRoleDTO[]? Cast { get; set; }
     }
 

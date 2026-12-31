@@ -8,6 +8,14 @@ export function list() {
     }).then(readData, requestFailed);
 }
 
+export function activity() {
+    return $.ajax({
+        ...publicRequest,
+        url: baseUrl + "movies/activity",
+        method: "GET"
+    }).then(readData, requestFailed);
+}
+
 export function detail(id) {
     return $.ajax({
         ...publicRequest,

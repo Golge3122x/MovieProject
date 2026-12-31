@@ -1,6 +1,6 @@
 import { catalog } from "../catalog/movies.js";
 import { find } from "../core/ui.js";
-import { createActorsPanel } from "./actors.js";
+import { createActorsPanel, createDirectorsPanel } from "./people.js";
 import { createCategoryPanel } from "./categories.js";
 import { setupCategoryEditor } from "./category-editor.js";
 import { createMoviePanel } from "./movies.js";
@@ -13,7 +13,11 @@ const sections = {
     "#yonetim/kullanicilar": ["Kullanıcılar", "Üye bilgilerini ve yönetici yetkilerini düzenle."],
     "#yonetim/oyuncular": [
         "Oyuncular",
-        "Oyuncu profillerini yönet. Kadroyu ve karakter adlarını film formunda düzenle."
+        "Karakter adlarını içerik düzenleyicisinin Ekip sekmesinden belirleyebilirsin."
+    ],
+    "#yonetim/yonetmenler": [
+        "Yönetmenler",
+        "Bir yapımın yönetmenlerini içerik düzenleyicisinin Ekip sekmesinden seçebilirsin."
     ],
     "#yonetim/filmler": [
         "Filmler ve diziler",
@@ -26,7 +30,8 @@ export function createAdminPanel() {
     const userPanel = createUserPanel();
     const showcasePanel = createShowcasePanel();
     const actorsPanel = createActorsPanel();
-    const moviePanel = createMoviePanel(actorsPanel);
+    const directorsPanel = createDirectorsPanel();
+    const moviePanel = createMoviePanel(actorsPanel, directorsPanel);
     setupCategoryEditor();
 
     function refresh() {
@@ -52,6 +57,7 @@ export function createAdminPanel() {
         } else categoryPanel.clear();
         showcasePanel.setVisible(hash === "#yonetim/vitrin");
         actorsPanel.setVisible(hash === "#yonetim/oyuncular");
+        directorsPanel.setVisible(hash === "#yonetim/yonetmenler");
         find("#category-panel").hidden = hash !== "#yonetim";
         find("#movies-panel").hidden = hash !== "#yonetim/filmler";
         moviePanel.render();

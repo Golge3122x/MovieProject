@@ -77,6 +77,21 @@ namespace MovieAPI.Controllers
         }
         #endregion
 
+        [HttpGet]
+        [AllowAnonymous]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public async Task<IActionResult> Activity()
+        {
+            try
+            {
+                return Ok200(await _movieService.ActivityList());
+            }
+            catch (Exception ex)
+            {
+                return HandleException(ex);
+            }
+        }
+
         #region ..: MOVIE SELECT :..
         [HttpGet]
         [AllowAnonymous]
@@ -137,6 +152,8 @@ namespace MovieAPI.Controllers
             if (movieSave.Cast is { } cast && (cast.Any(role => role == null) ||
                 cast.DistinctBy(role => role.ActorID).Count() != cast.Length))
                 return BadRequest(new { errorMessage = "Bir oyuncu aynı filme yalnızca bir kez eklenebilir." });
+            if (movieSave.DirectorIDs is { } ids && (ids.Any(id => id <= 0) || ids.Distinct().Count() != ids.Length))
+                return BadRequest(new { errorMessage = "Geçerli ve birbirinden farklı yönetmenler seçin." });
             string? uploaded = null;
             var committed = false;
             try
@@ -174,6 +191,7 @@ namespace MovieAPI.Controllers
                     activeUserID: ActiveUserID,
                     categoryIDs: movieSave.CategoryIDs,
                     cast: movieSave.Cast,
+                    directorIDs: movieSave.DirectorIDs,
                     isSeries: movieSave.IsSeries,
                     typeChange: movieSave.TypeChange);
 

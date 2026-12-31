@@ -14,11 +14,11 @@ namespace MovieAPI.Controllers
         #region ..: MOVIE DIRETOR LIST :..
         [HttpGet]
         [AllowAnonymous]
-        public async Task<IActionResult> MovieDirectorList()
+        public async Task<IActionResult> MovieDirectorList(int? movieID = null)
         {
             try
             {
-                var result = await _movieDirectorService.MovieDirectorLIST();
+                var result = await _movieDirectorService.MovieDirectorLIST(movieID);
                 return Ok200(result);
             }
             catch (Exception ex)

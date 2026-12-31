@@ -30,9 +30,9 @@ export function createFilmPage() {
     const reactions = createReactions();
     let movieID = 0;
     let revision = 0;
+    const back = page.querySelector(".film-nav a");
 
     function refreshCatalog() {
-        page.querySelector(".film-nav a").href = catalog.address;
         if (!movieID) return;
         const aside = page.querySelector(".film-suggestions");
         const suggestions = catalog.suggestions(movieID);
@@ -67,7 +67,7 @@ export function createFilmPage() {
     }
 
     function renderFilm(movie, episodeID) {
-        page.querySelector(".film-info h2").textContent = movie.isSeries ? "Dizi özeti" : "Film özeti";
+        find("#film-kind").textContent = movie.isSeries ? "Dizi" : "Film";
         series.show(movie, episodeID);
         heading.textContent = movie.movieName;
         document.title = movie.movieName + " · MovieProject";
@@ -88,7 +88,7 @@ export function createFilmPage() {
         );
         find(".film-rating b").textContent = movieScore(movie);
         reactions.renderCounts(movie);
-        description.textContent = movie.description?.trim() || "Henüz özet eklenmedi.";
+        description.textContent = movie.description?.trim() || "";
         expandDescription(false);
         refreshCatalog();
         status.hidden = true;
@@ -101,7 +101,9 @@ export function createFilmPage() {
         if (movieID && !content.hidden) reactions.loadReaction();
     }
 
-    async function show(id, episodeID = 0) {
+    async function show(id, episodeID = 0, returnToList) {
+        back.href = returnToList || catalog.address;
+        back.querySelector("span").textContent = returnToList ? "Listeye dön" : "Kataloğa dön";
         series.close();
         if (coverDialog.open) coverDialog.close();
         filmCast.show(id);
@@ -113,7 +115,7 @@ export function createFilmPage() {
         content.hidden = true;
         if (!movieID) return;
         status.hidden = false;
-        status.textContent = "Film yükleniyor…";
+        status.textContent = "Yapım yükleniyor…";
         try {
             const movie = await moviesService.detail(id);
             if (request !== revision) return;
@@ -122,7 +124,9 @@ export function createFilmPage() {
             reactions.loadReaction();
         } catch (error) {
             if (request === revision)
-                retry(status, "İçerik açılamadı. " + error.message, () => show(id, episodeID));
+                retry(status, "İçerik açılamadı. " + error.message, () =>
+                    show(id, episodeID, returnToList)
+                );
         }
     }
 
@@ -152,7 +156,7 @@ export function createFilmPage() {
         const url = location.href;
         try {
             await navigator.clipboard.writeText(url);
-            notify("Film bağlantısı kopyalandı.");
+            notify("Bağlantı kopyalandı.");
         } catch {
             if (url !== location.href) return;
             addressField.value = url;

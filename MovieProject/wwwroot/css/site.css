@@ -258,7 +258,6 @@ h2 {
 }
 .category[aria-pressed=true] .icon { color: currentColor; }
 .category[aria-pressed=true] .indicator { stroke-width: 2.5; }
-.category[data-pending] { border-style: dashed; }
 .empty {
     display: flex;
     flex-wrap: wrap;

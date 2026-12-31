@@ -1,19 +1,25 @@
-<section id="actors-panel" aria-labelledby="actors-title" hidden>
+@model string
+
+@{
+    var title = Model == "director" ? "Yönetmen" : "Oyuncu";
+    var label = Model == "director" ? "yönetmen" : "oyuncu";
+}
+<section id="@(Model)s-panel" class="people-panel" aria-labelledby="@(Model)s-title" hidden>
     <div class="panel-tools">
         <label class="search">
             <svg class="icon" aria-hidden="true"><use href="#search"/></svg>
-            <span class="visually-hidden">Oyuncu ara</span>
-            <input type="search" id="actor-filter" placeholder="Oyuncu ara" autocomplete="off" aria-keyshortcuts="/" />
+            <span class="visually-hidden">@title ara</span>
+            <input type="search" id="@(Model)-filter" placeholder="@title ara" autocomplete="off" aria-keyshortcuts="/" />
             <kbd aria-hidden="true">/</kbd>
         </label>
-        <button type="button" class="primary" id="new-actor">
-            <svg class="icon" aria-hidden="true"><use href="#add"/></svg>Oyuncu ekle
+        <button type="button" class="primary" id="new-@Model">
+            <svg class="icon" aria-hidden="true"><use href="#add"/></svg>@title ekle
         </button>
     </div>
-    <div id="actor-status" role="status"></div>
-    <div id="actor-directory"></div>
-    <div id="actor-pages" class="page-buttons" hidden></div>
-    <template id="actor-card">
+    <div id="@(Model)-status" class="people-status" role="status"></div>
+    <div id="@(Model)-directory" class="people-directory"></div>
+    <div id="@(Model)-pages" class="page-buttons" hidden></div>
+    <template id="@(Model)-card">
         <article class="actor-card">
             <button class="actor-summary" type="button" aria-haspopup="dialog">
                 <span class="portrait"></span>
@@ -27,24 +33,24 @@
     </template>
 </section>
 
-<dialog id="actor-editor" aria-labelledby="actor-editor-title">
+<dialog id="@(Model)-editor" class="people-editor" aria-labelledby="@(Model)-editor-title">
     <button type="button" class="dismiss" data-close><svg class="icon" aria-hidden="true"><use href="#close"/></svg><span class="visually-hidden">Kapat</span></button>
-    <h2 id="actor-editor-title">Oyuncu ekle</h2>
-    <form id="actor-form">
+    <h2 id="@(Model)-editor-title">@title ekle</h2>
+    <form id="@(Model)-form">
         <div class="portrait-picker">
-            <button type="button" id="choose-portrait">
+            <button type="button" class="choose-portrait">
                 <span class="portrait"></span>
                 <span><strong>Fotoğraf seç</strong><small>JPG, PNG veya WebP · En fazla 5 MB</small></span>
             </button>
-            <input type="file" id="actor-photo" accept="image/jpeg,image/png,image/webp" hidden />
-            <button type="button" class="link" id="remove-portrait" hidden>Kaldır</button>
+            <input type="file" id="@(Model)-photo" accept="image/jpeg,image/png,image/webp" hidden />
+            <button type="button" class="link remove-portrait" hidden>Kaldır</button>
         </div>
         <div class="actor-names">
             <label>Ad<input name="firstName" maxlength="50" required autocomplete="off" /></label>
             <label>Soyad<input name="lastName" maxlength="50" required autocomplete="off" /></label>
         </div>
         <label>Doğum tarihi <input type="date" name="birthDate" /></label>
-        <label>Biyografi<textarea name="biography" rows="4" placeholder="Oyuncunun hayatı ve kariyeri hakkında…"></textarea></label>
+        <label>Biyografi<textarea name="biography" rows="4" placeholder="Hayatı ve kariyeri hakkında…"></textarea></label>
         <p class="error" role="alert"></p>
         <div class="actions">
             <button type="button" class="secondary" data-close>Vazgeç</button>
@@ -53,18 +59,18 @@
     </form>
 </dialog>
 
-<dialog id="actor-picker" aria-labelledby="picker-title">
+<dialog id="@(Model)-picker" class="people-picker" aria-labelledby="@Model-picker-title">
     <button type="button" class="dismiss" data-close><svg class="icon" aria-hidden="true"><use href="#close"/></svg><span class="visually-hidden">Kapat</span></button>
-    <h2 id="picker-title">Oyuncu seç</h2>
-    <button class="link" type="button" id="create-from-picker"><svg class="icon" aria-hidden="true"><use href="#add"/></svg>Yeni oyuncu oluştur</button>
+    <h2 id="@Model-picker-title">@title seç</h2>
     <label class="search">
         <svg class="icon" aria-hidden="true"><use href="#search"/></svg>
-        <span class="visually-hidden">Kayıtlı oyuncularda ara</span>
-        <input type="search" id="actor-query" autocomplete="off" placeholder="Ad veya soyad ara" />
+        <span class="visually-hidden">Ad veya soyad ara</span>
+        <input type="search" id="@(Model)-query" autocomplete="off" placeholder="Ad veya soyad ara" />
     </label>
-    <div id="actor-options"></div>
+    <button class="link create-from-picker" type="button"><svg class="icon" aria-hidden="true"><use href="#add"/></svg>Yeni @label oluştur</button>
+    <div id="@(Model)-options" class="people-options"></div>
     <div class="actions">
         <button type="button" class="secondary" data-close>Vazgeç</button>
-        <button type="button" class="primary" id="apply-actors">Uygula</button>
+        <button type="button" class="primary" id="apply-@(Model)s">Uygula</button>
     </div>
 </dialog>

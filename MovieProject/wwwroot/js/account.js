@@ -24,6 +24,7 @@ export function updateHeader() {
     toggleMenu(false);
     find("#guest").hidden = !!session;
     find("#account").hidden = !session;
+    find("#profile-collection").hidden = !session;
     find("#admin-link").hidden = !session?.admin;
     find(".avatar").textContent = session?.username.slice(0, 1).toLocaleUpperCase("tr") ?? "";
     find(".username").textContent = session?.username ?? "";
@@ -56,7 +57,7 @@ export function openAuth(mode) {
         group.hidden = login;
         group.querySelectorAll("input").forEach((input) => (input.disabled = login));
     }
-    find("#auth-title").textContent = login ? "Giriş Yap" : "Kaydol";
+    find("#auth-title").textContent = login ? "Giriş yap" : "Kaydol";
     find("#username-label").textContent = login ? "Kullanıcı adı veya e-posta" : "Kullanıcı adı";
     userForm.elements.password.autocomplete = login ? "current-password" : "new-password";
     find("#user-form [type=submit]").textContent = find("#auth-title").textContent;
@@ -129,6 +130,8 @@ export function updateSessionName(userName) {
     renameSession(userName);
     updateHeader();
 }
+
+find("#profile-collection")?.addEventListener("click", () => profileDialog.close());
 
 if (profileForm)
     onSubmit(profileForm, async (data) => {

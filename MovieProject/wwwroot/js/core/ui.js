@@ -33,7 +33,11 @@ export function showError(dialog, message = "") {
 
 export function setBusy(dialog, busy) {
     dialog.setAttribute("aria-busy", String(busy));
-    for (const button of dialog.querySelectorAll("button")) button.disabled = busy;
+    // Yükleme öncesinde devre dışı olan seçimler sonradan kendiliğinden açılmasın.
+    for (const button of dialog.querySelectorAll(busy ? "button:enabled" : "button[data-busy]")) {
+        button.toggleAttribute("data-busy", busy);
+        button.disabled = busy;
+    }
 }
 
 export function onSubmit(form, action) {

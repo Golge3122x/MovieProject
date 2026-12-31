@@ -138,6 +138,21 @@ namespace Repository
 
         #endregion
 
+        #region ..: USER LIKED MOVIE LIST :..
+        public async Task<IEnumerable<UserLikedMovieListDTO>> UserLikedMovieLIST(int activeUserID)
+        {
+            using (var con = new SqlConnection(_connectionString))
+            {
+                var parameters = new
+                {
+                    ActiveUserID = activeUserID
+                };
+                return await con.QueryAsync<UserLikedMovieListDTO>(SP_USER_LIKED_MOVIE_LIST, parameters, commandType: System.Data.CommandType.StoredProcedure);
+            }
+        } 
+        #endregion
+
+
         private readonly string SP_LOGIN_CHECK = "dbo.spLoginCheck";
         private readonly string SP_USER_CHECK = "dbo.spUserCheck";
         private readonly string SP_USER_LOGOUT = "dbo.spUserLogout";
@@ -146,5 +161,6 @@ namespace Repository
         private readonly string SP_USER_SELECT = "dbo.spUserSELECT";
         private readonly string SP_USER_SAVE = "dbo.spUserSAVE";
         private readonly string SP_USER_DELETE = "dbo.spUserDELETE";
+        private readonly string SP_USER_LIKED_MOVIE_LIST = "dbo.spUserLikedMovieLIST";
     }
 }

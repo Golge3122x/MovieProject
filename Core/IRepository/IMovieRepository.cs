@@ -10,6 +10,7 @@ namespace Core.IRepository
     public interface IMovieRepository
     {
         Task<IEnumerable<MovieListDTO>> MovieLIST();
+        Task<IEnumerable<MovieActivityDTO>> ActivityList();
         Task<int[]> ShowcaseList();
         Task<bool> SaveShowcase(int[] movieIds, int[] previousIds, int activeUserID);
         Task<MovieDTO> MovieSELECT(int movieID);
@@ -18,7 +19,7 @@ namespace Core.IRepository
         Task<IEnumerable<MovieVideoDTO>> PendingVideos(int activeUserID);
         Task<MovieVideoDTO?> PrepareVideo(int movieID, string previousPath, string path, int activeUserID);
         Task<MovieVideoDTO?> PublishVideo(int movieID, string expectedPath, int activeUserID);
-        Task<MovieSaveResult> MovieSAVE(int movieID, string movieName, string description, string photoPath, string videoPath, decimal movieIMDBPoint, int activeUserID, int[]? categoryIDs = null, MovieRoleDTO[]? cast = null, bool? isSeries = null, MovieTypeChange? typeChange = null);
+        Task<MovieSaveResult> MovieSAVE(int movieID, string movieName, string description, string photoPath, string videoPath, decimal movieIMDBPoint, int activeUserID, int[]? categoryIDs = null, MovieRoleDTO[]? cast = null, bool? isSeries = null, MovieTypeChange? typeChange = null, int[]? directorIDs = null);
         Task<string?> DeleteVideo(int? movieID, int? episodeID, string expectedPath, int activeUserID, bool pending);
         Task<MovieSaveResult> MovieDELETE(int movieID, int activeUserID);
        

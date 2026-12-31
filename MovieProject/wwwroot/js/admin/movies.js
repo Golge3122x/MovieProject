@@ -15,7 +15,7 @@ import { createAdminSeries } from "./series.js";
 import { validImage } from "./uploads.js";
 import { createAdminVideo } from "./video.js";
 
-export function createMoviePanel(actorsPanel) {
+export function createMoviePanel(actorsPanel, directorsPanel) {
     const panel = find("#movies-panel");
     const list = find("#admin-movies");
     const sort = find("#movie-sort");
@@ -49,6 +49,7 @@ export function createMoviePanel(actorsPanel) {
     let original;
     let previewTimer;
     let previewUrl;
+    const selectTab = setupEditorTabs(dialog, changeType);
 
     function row(movie) {
         const item = find("#admin-movie-row").content.firstElementChild.cloneNode(true);
@@ -61,12 +62,12 @@ export function createMoviePanel(actorsPanel) {
                 .genres(movie.movieID)
                 .map((c) => c.categoryName)
                 .join(" · ") || "Kategori seçilmedi";
-        if (movie.isSeries) {
-            title.querySelector("span").prepend("Dizi · ");
-            const manage = item.querySelector(".series-edit");
-            manage.hidden = false;
-            manage.addEventListener("click", () => series.open(movie));
-        }
+        item.querySelector(".row-kind").textContent = movie.isSeries ? "Dizi" : "Film";
+        item.querySelector(".movie-delete").setAttribute(
+            "aria-label",
+            movie.movieName + " içeriğini sil"
+        );
+        item.classList.toggle("is-series", !!movie.isSeries);
         item.querySelector(".row-score").textContent = movieScore(movie);
         const time = item.querySelector("time");
         time.dateTime = movie.createDate;
@@ -75,7 +76,7 @@ export function createMoviePanel(actorsPanel) {
         item.querySelector(".movie-delete").addEventListener("click", () => {
             const details = movie.isSeries
                 ? " dizisi, tüm sezonları, bölümleri, videoları ve yorumları silinecek."
-                : " filmi, yorumları, kategori ve oyuncu bağlantıları silinecek. Oyuncu profilleri korunacak.";
+                : " filmi, yorumları, kategori, oyuncu ve yönetmen bağlantıları silinecek. Profiller korunacak.";
             askRemove(
                 movie.isSeries ? "Diziyi sil" : "Filmi sil",
                 "“" + movie.movieName + "”" + details,
@@ -208,20 +209,33 @@ export function createMoviePanel(actorsPanel) {
         }
         find("#content-name").textContent = isSeries ? "Dizi adı" : "Film adı";
         find("#video-field").hidden = isSeries;
-        find("#series-note").hidden = !isSeries;
+        const canManage = isSeries && !!original?.isSeries;
+        find("#series-note").hidden = !isSeries || canManage;
+        const mediaVisible = !find("#content-media").hidden;
+        if (!canManage) series.close();
+        else if (mediaVisible) series.open(original);
+        // Bölüm formunun kaydı, dizinin genel bilgilerini değiştirmez.
+        const save = find("#save-movie");
+        if (canManage && mediaVisible) save.textContent = "Diziyi kaydet";
+        else if (isSeries && !canManage) save.textContent = "Kaydet ve devam et";
+        else save.textContent = "Kaydet";
+        find("#movie-actions [data-close]").textContent = canManage && mediaVisible ? "Kapat" : "Vazgeç";
     }
 
     type.addEventListener("change", changeType);
 
-    function openEditor(movie) {
+    function openEditor(movie, tab = 0) {
         if (!session?.admin || add.disabled) return;
         movieID = movie?.movieID ?? -1;
         original = movie;
-        actorsPanel.loadRoles(movieID);
+        find("#editing-name").textContent = movie?.movieName || "";
+        series.close();
+        actorsPanel.loadSelection(movieID);
+        directorsPanel.loadSelection(movieID);
         form.reset();
         type.hidden = !!movie && !warning;
         form.elements.type.value = movie?.isSeries ? "series" : "movie";
-        changeType();
+        find("#video-file").value = "";
         videos.open(movie?.isSeries ? null : movie);
         releaseFile();
         showAddress(false);
@@ -246,9 +260,10 @@ export function createMoviePanel(actorsPanel) {
         filterChoices();
         choices.scrollTop = 0;
         preview();
-        dialog.showModal();
-        dialog.scrollTop = 0;
-        form.elements.movieName.focus();
+        if (!dialog.open) dialog.showModal();
+        selectTab(tab);
+        if (tab === 0) form.elements.movieName.focus({ preventScroll: true });
+        else find("#content-media").focus({ preventScroll: true });
     }
 
     async function confirmChange(movie, save) {
@@ -312,7 +327,8 @@ export function createMoviePanel(actorsPanel) {
             movieIMDBPoint: Number(data.get("movieIMDBPoint")),
             photoPath: data.get("photoPath").trim(),
             description: data.get("description").trim(),
-            cast: actorsPanel.getRoles(),
+            cast: actorsPanel.getSelection(),
+            directorIDs: directorsPanel.getSelection(),
             categoryIDs: data.getAll("categoryIDs").map(Number)
         };
         const video = movie.isSeries ? null : videos.selected();
@@ -323,7 +339,8 @@ export function createMoviePanel(actorsPanel) {
     });
 
     async function saveMovie(movie, poster, video) {
-        const save = form.querySelector("[type=submit]");
+        const save = find("#save-movie");
+        const label = save.textContent;
         let savedID;
         save.textContent = "Kaydediliyor…";
         try {
@@ -340,10 +357,11 @@ export function createMoviePanel(actorsPanel) {
             }
             if (video) videos.start(savedID, movie.movieName, video);
         } finally {
-            save.textContent = "Kaydet";
+            save.textContent = label;
         }
-        dialog.close();
         const isNew = movie.movieID === -1;
+        const continueSeries = movie.isSeries && (isNew || movie.typeChange);
+        if (!continueSeries) dialog.close();
         if (movie.typeChange) {
             notify(movie.isSeries ? "Diziye dönüştürüldü." : "Filme dönüştürüldü.");
         } else {
@@ -357,8 +375,15 @@ export function createMoviePanel(actorsPanel) {
             pager.setPage(1);
         }
         await catalog.load();
-        if (movie.isSeries && (isNew || movie.typeChange) && !panel.hidden && session?.admin)
-            series.open({ ...movie, movieID: savedID });
+        if (!continueSeries || !dialog.open || panel.hidden || !session?.admin) return;
+        const savedMovie = catalog.movies.find((item) => item.movieID === savedID);
+        if (savedMovie && !add.disabled) {
+            openEditor(savedMovie, 2);
+            find("#series-feedback").textContent = "Dizi kaydedildi.";
+        } else {
+            dialog.close();
+            notify("Dizi kaydedildi. Sezon eklemek için listeyi yenileyip diziyi aç.");
+        }
     }
 
     add.addEventListener("click", () => openEditor());
@@ -429,6 +454,7 @@ export function createMoviePanel(actorsPanel) {
     });
     dialog.addEventListener("close", () => {
         videos.close();
+        series.close();
         clearTimeout(previewTimer);
         releaseFile();
     });
@@ -440,4 +466,51 @@ export function createMoviePanel(actorsPanel) {
         });
     }
     return { render };
+}
+
+function setupEditorTabs(dialog, onChange) {
+    const tabs = [...dialog.querySelectorAll('[role="tab"]')];
+    const panels = tabs.map((tab) => document.getElementById(tab.getAttribute("aria-controls")));
+
+    function select(index) {
+        tabs.forEach((tab, i) => {
+            const active = i === index;
+            tab.setAttribute("aria-selected", String(active));
+            tab.tabIndex = active ? 0 : -1;
+            panels[i].hidden = !active;
+        });
+        onChange();
+    }
+
+    tabs.forEach((tab, index) => {
+        tab.addEventListener("click", () => select(index));
+        tab.addEventListener("keydown", (event) => {
+            const targets = {
+                ArrowRight: (index + 1) % tabs.length,
+                ArrowLeft: (index + tabs.length - 1) % tabs.length,
+                Home: 0,
+                End: tabs.length - 1
+            };
+            const next = targets[event.key];
+            if (next === undefined) return;
+            event.preventDefault();
+            select(next);
+            tabs[next].focus();
+        });
+    });
+
+    // Başka sekmeden kaydederken tarayıcı ilk hatalı alana odaklanabilsin.
+    dialog.addEventListener(
+        "invalid",
+        (event) => {
+            const index = panels.findIndex((panel) => panel.contains(event.target));
+            if (index >= 0 && panels[index].hidden) select(index);
+        },
+        true
+    );
+
+    return (index) => {
+        select(index);
+        for (const panel of panels) panel.scrollTop = 0;
+    };
 }

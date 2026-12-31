@@ -35,19 +35,23 @@ export function setPoster(container, movie, lazy = false, onError, previewUrl) {
         cover.append(icon("reel"), document.createElement("strong"));
         container.prepend(cover);
     }
-    const title = movie.movieName?.trim() || "Film adı";
-    const palette = Array.from(title).reduce((value, letter) => value + letter.codePointAt(0), 0);
-    cover.dataset.palette = palette % 4;
-    cover.lastElementChild.textContent = title;
+    cover.lastElementChild.textContent = movie.movieName?.trim() || "Afiş yok";
     const address = previewUrl || posterAddress(movie.photoPath);
+    cover.hidden = !!address;
+    container.classList.toggle("poster-loading", !!address);
     if (!address) return;
     const image = new Image();
     image.alt = "";
     image.decoding = "async";
     image.referrerPolicy = "no-referrer";
     if (lazy) image.loading = "lazy";
+    image.onload = () => {
+        if (container.contains(image)) container.classList.remove("poster-loading");
+    };
     image.onerror = () => {
-        if (!image.isConnected) return;
+        if (!container.contains(image)) return;
+        container.classList.remove("poster-loading");
+        cover.hidden = false;
         image.remove();
         onError?.();
     };

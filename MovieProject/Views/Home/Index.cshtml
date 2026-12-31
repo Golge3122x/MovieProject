@@ -5,9 +5,29 @@
 <main class="site-main">
     <div id="home" data-missing-url="@Url.Content("~/404")">
         <partial name="_Showcase" />
+        <section class="wrap liked-shelf" id="liked-preview" aria-labelledby="shelf-title" hidden>
+            <div class="liked-head">
+                <h2 id="shelf-title"><span class="shelf-mark" aria-hidden="true"><svg class="icon"><use href="#thumb"/></svg></span>Beğendikleriniz</h2>
+                <a class="collection-link" href="#begendiklerim">Tümünü gör <svg class="icon" aria-hidden="true"><use href="#right"/></svg></a>
+            </div>
+            <p role="status"></p>
+            <ul class="liked-tiles"></ul>
+        </section>
         <partial name="~/Views/Catalog/_Movies.cshtml" />
     </div>
     <partial name="~/Views/Catalog/_Directory.cshtml" />
+    <partial name="~/Views/Catalog/_Rankings.cshtml" />
+    <section class="wrap liked-library" id="liked-library" aria-labelledby="liked-title" hidden>
+        <a class="collection-link" href="#anasayfa">‹ Ana sayfa</a>
+        <div class="liked-head">
+            <h1 id="liked-title">Beğendikleriniz</h1>
+            <label><span class="visually-hidden">Yapım türü</span><select id="liked-kind">
+                <option value="all">Tüm yapımlar</option><option value="movies">Filmler</option><option value="series">Diziler</option>
+            </select></label>
+        </div>
+        <p role="status"></p>
+        <ul class="liked-grid"></ul>
+    </section>
     <div id="panel-status" class="wrap film-state" role="status" hidden></div>
     <template id="movie-slot"></template>
     <template id="admin-slot"></template>
@@ -33,6 +53,7 @@
 
 @section Styles {
     <link rel="stylesheet" href="~/css/movies.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/rankings.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/video.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/series.css" asp-append-version="true" />
 }

@@ -12,6 +12,9 @@ public sealed class MoviesController(IMovieApiClient api) : AjaxController(api)
     [HttpGet]
     public Task<IActionResult> List() => Send("Movie/MovieList");
 
+    [HttpGet("activity")]
+    public Task<IActionResult> Activity() => Send("Movie/Activity");
+
     [HttpGet("{id:int:min(1)}")]
     public Task<IActionResult> Get(int id) => Send($"Movie/MovieSelect?movieID={id}");
 

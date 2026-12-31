@@ -1,4 +1,4 @@
-import { actorProfile } from "../catalog/actors.js";
+import { personProfile } from "../catalog/people.js";
 import { setPortrait } from "../catalog/portrait.js";
 import { searchKey } from "../catalog/search-rank.js";
 import { askRemove } from "../core/confirmation.js";
@@ -6,51 +6,80 @@ import { createPager } from "../core/pager.js";
 import { session } from "../core/session.js";
 import { find, icon, notify, onSubmit, showError, retry } from "../core/ui.js";
 import * as actorsService from "../services/actors.js";
+import * as directorsService from "../services/directors.js";
 import { validImage } from "./uploads.js";
 
 export function createActorsPanel() {
-    const panel = find("#actors-panel");
-    const filter = find("#actor-filter");
-    const status = find("#actor-status");
-    const list = find("#actor-directory");
-    const pages = find("#actor-pages");
+    return createPeoplePanel({
+        kind: "actor",
+        title: "Oyuncu",
+        object: "Oyuncuyu",
+        service: actorsService,
+        removePerson: actorsService.deleteActor,
+        connections: actorsService.cast
+    });
+}
+
+export function createDirectorsPanel() {
+    return createPeoplePanel({
+        kind: "director",
+        title: "Yönetmen",
+        object: "Yönetmeni",
+        service: directorsService,
+        removePerson: directorsService.deleteDirector,
+        connections: directorsService.forMovie
+    });
+}
+
+function createPeoplePanel({ kind, title, object, service, removePerson, connections }) {
+    const idKey = kind + "ID";
+    const label = title.toLocaleLowerCase("tr");
+    const element = (suffix) => find("#" + kind + suffix);
+    const panel = element("s-panel");
+    const filter = element("-filter");
+    const status = element("-status");
+    const list = element("-directory");
+    const pages = element("-pages");
     const pager = createPager(pages, (page) => {
         pager.setPage(page);
         render();
         panel.scrollIntoView();
     });
-    const editor = find("#actor-editor");
-    const form = find("#actor-form");
+    const editor = element("-editor");
+    const form = element("-form");
     const fields = form.elements;
-    const file = find("#actor-photo");
-    const remove = find("#remove-portrait");
-    const select = createCastPicker(() => openEditor());
+    const file = element("-photo");
+    const remove = editor.querySelector(".remove-portrait");
+    const choosePhoto = editor.querySelector(".choose-portrait");
+    const select = createPicker({ kind, title, idKey, element, service, connections }, () =>
+        openEditor()
+    );
     const today = new Date();
     fields.birthDate.max = new Date(today - today.getTimezoneOffset() * 60000)
         .toISOString()
         .slice(0, 10);
-    let actors = [];
+    let profiles = [];
     let counts = new Map();
     let revision = 0;
     let editing;
     let photoPath;
     let preview;
 
-    function card(actor) {
-        const item = find("#actor-card").content.firstElementChild.cloneNode(true);
-        const total = counts.get(actor.actorID) || 0;
-        setPortrait(item.querySelector(".portrait"), actor);
-        item.querySelector("strong").textContent = actor.fullName;
-        item.querySelector("small").textContent = total ? total + " film" : "Henüz filmi yok";
+    function card(person) {
+        const item = element("-card").content.firstElementChild.cloneNode(true);
+        const total = counts.get(person[idKey]) || 0;
+        setPortrait(item.querySelector(".portrait"), person);
+        item.querySelector("strong").textContent = person.fullName;
+        item.querySelector("small").textContent = total ? total + " içerik" : "Henüz içerik yok";
         item.querySelector(".actor-summary").addEventListener("click", () =>
-            actorProfile.openProfile(actor)
+            personProfile.openProfile(person)
         );
         item.querySelector(".edit-actor").addEventListener("click", async (event) => {
             const button = event.currentTarget;
             button.disabled = true;
             const current = revision;
             try {
-                const details = await actorsService.detail(actor.actorID);
+                const details = await service.detail(person[idKey]);
                 if (current === revision && !editor.open) openEditor(details);
             } catch (error) {
                 notify(error.message);
@@ -60,12 +89,11 @@ export function createActorsPanel() {
         });
         item.querySelector(".delete-actor").addEventListener("click", () => {
             askRemove(
-                "Oyuncuyu sil",
-                actor.fullName +
-                    " adlı oyuncunun profili ve tüm filmlerle bağlantıları silinecek. Filmler korunacak.",
+                object + " sil",
+                person.fullName + " profili ve tüm içerik bağlantıları silinecek.",
                 async () => {
-                    await actorsService.deleteActor(actor.actorID);
-                    notify("Oyuncu silindi.");
+                    await removePerson(person[idKey]);
+                    notify(title + " silindi.");
                     await load();
                 }
             );
@@ -75,11 +103,11 @@ export function createActorsPanel() {
 
     function render() {
         const query = searchKey(filter.value);
-        const matches = actors.filter((actor) => searchKey(actor.fullName).includes(query));
-        find("#actor-count").textContent = actors.length;
+        const matches = profiles.filter((person) => searchKey(person.fullName).includes(query));
+        element("-count").textContent = profiles.length;
         const emptyMessage = query
-            ? "Bu isimde oyuncu bulunamadı."
-            : "Henüz oyuncu yok. Bir profil oluşturduğunda onu birden fazla filmin kadrosuna ekleyebilirsin.";
+            ? `Bu isimde ${label} bulunamadı.`
+            : `Henüz ${label} yok. İlk profili ekleyerek başlayabilirsin.`;
         status.textContent = matches.length ? "" : emptyMessage;
         list.replaceChildren(...pager.slice(matches).map(card));
     }
@@ -89,25 +117,28 @@ export function createActorsPanel() {
         list.replaceChildren();
         pages.hidden = true;
         filter.disabled = true;
-        status.textContent = "Oyuncular yükleniyor…";
+        status.textContent = title + " listesi yükleniyor…";
         try {
-            const [people, roles] = await Promise.all([actorsService.list(), actorsService.cast()]);
+            const [people, selection] = await Promise.all([service.list(), connections()]);
             if (current !== revision) return;
-            actors = people.sort((a, b) => a.fullName.localeCompare(b.fullName, "tr"));
+            profiles = people.sort((a, b) => a.fullName.localeCompare(b.fullName, "tr"));
             counts = new Map();
-            for (const { actorID } of roles) counts.set(actorID, (counts.get(actorID) || 0) + 1);
+            for (const row of selection) {
+                const id = row[idKey];
+                counts.set(id, (counts.get(id) || 0) + 1);
+            }
             filter.disabled = false;
             render();
         } catch {
-            if (current === revision) retry(status, "Oyuncu listesi yüklenemedi.", load, "link");
+            if (current === revision) retry(status, title + " listesi yüklenemedi.", load, "link");
         }
     }
 
     function refreshPortrait() {
         const fullName = (fields.firstName.value + " " + fields.lastName.value).trim();
-        setPortrait(find("#choose-portrait .portrait"), { fullName, photoPath }, preview);
+        setPortrait(choosePhoto.querySelector(".portrait"), { fullName, photoPath }, preview);
         remove.hidden = !(preview || photoPath);
-        find("#choose-portrait strong").textContent = remove.hidden
+        choosePhoto.querySelector("strong").textContent = remove.hidden
             ? "Fotoğraf seç"
             : "Fotoğrafı değiştir";
     }
@@ -117,24 +148,24 @@ export function createActorsPanel() {
         preview = null;
     }
 
-    function openEditor(actor) {
+    function openEditor(person) {
         if (!session?.admin) return;
         form.reset();
         releasePreview();
-        editing = actor?.actorID ?? -1;
-        photoPath = actor?.photoPath || "";
-        fields.firstName.value = actor?.firstName || "";
-        fields.lastName.value = actor?.lastName || "";
-        fields.birthDate.value = actor?.birthDate?.slice(0, 10) || "";
-        fields.biography.value = actor?.biography || "";
-        find("#actor-editor-title").textContent = actor ? "Oyuncuyu düzenle" : "Oyuncu ekle";
+        editing = person?.[idKey] ?? -1;
+        photoPath = person?.photoPath || "";
+        fields.firstName.value = person?.firstName || "";
+        fields.lastName.value = person?.lastName || "";
+        fields.birthDate.value = person?.birthDate?.slice(0, 10) || "";
+        fields.biography.value = person?.biography || "";
+        element("-editor-title").textContent = person ? object + " düzenle" : title + " ekle";
         showError(editor);
         refreshPortrait();
         editor.showModal();
         fields.firstName.focus();
     }
 
-    find("#choose-portrait").addEventListener("click", () => file.click());
+    choosePhoto.addEventListener("click", () => file.click());
     file.addEventListener("change", () => {
         const photo = file.files[0];
         releasePreview();
@@ -161,25 +192,25 @@ export function createActorsPanel() {
     editor.addEventListener("close", releasePreview);
     onSubmit(form, async (data) => {
         if (!session?.admin) return;
-        const actor = {
-            actorId: editing,
+        const person = {
+            [idKey]: editing,
             firstName: data.get("firstName").trim(),
             lastName: data.get("lastName").trim(),
             birthDate: data.get("birthDate") || null,
             biography: data.get("biography").trim(),
             photoPath
         };
-        const result = await actorsService.save(actor, file.files[0]);
+        const result = await service.save(person, file.files[0]);
         editor.close();
         if (select.isOpen()) {
             await select.load(result.result);
         } else {
             filter.value = "";
-            notify(editing < 0 ? "Oyuncu eklendi." : "Oyuncu güncellendi.");
+            notify(title + (editing < 0 ? " eklendi." : " güncellendi."));
             await load();
         }
     });
-    find("#new-actor").addEventListener("click", () => openEditor());
+    find("#new-" + kind).addEventListener("click", () => openEditor());
     filter.addEventListener("input", () => {
         pager.setPage(1);
         render();
@@ -188,82 +219,89 @@ export function createActorsPanel() {
     function setVisible(visible) {
         panel.hidden = !visible;
         editor.close();
-        find("#actor-picker").close();
+        element("-picker").close();
         if (visible) load();
         else ++revision;
     }
-    return { setVisible, loadRoles: select.loadRoles, getRoles: select.getRoles };
+    return { setVisible, loadSelection: select.loadSelection, getSelection: select.getSelection };
 }
 
-function createCastPicker(createActor) {
-    const dialog = find("#actor-picker");
-    const search = find("#actor-query");
-    const options = find("#actor-options");
-    const apply = find("#apply-actors");
-    const choose = find("#pick-actors");
-    const list = find("#role-list");
-    const note = find("#role-note");
+function createPicker({ kind, title, idKey, element, service, connections }, createPerson) {
+    const directors = kind === "director";
+    const group = directors ? "Yönetmenler" : "Kadro";
+    const emptyNote = directors
+        ? "Bir veya birden fazla yönetmen seçebilirsin."
+        : "Oyuncuları seçtikten sonra karakter adlarını yazabilirsin.";
+    const dialog = element("-picker");
+    const search = element("-query");
+    const options = element("-options");
+    const apply = find("#apply-" + kind + "s");
+    const choose = find("#pick-" + kind + "s");
+    const list = find(directors ? "#credit-list" : "#role-list");
+    const note = find(directors ? "#credit-note" : "#cast-note");
     let people = [];
-    let roles = new Map();
+    let selection = new Map();
     let draft;
     let roleRequest = 0;
     let pickerRequest = 0;
 
-    function renderRoles() {
-        find("#role-count").textContent = roles.size || "";
-        note.textContent = roles.size
-            ? "Karakter adlarını bu film için düzenleyebilirsin."
-            : "Kayıtlı oyuncuları seçip bu filmdeki karakterlerini yazabilirsin.";
+    function renderSelection() {
+        find(directors ? "#credit-count" : "#role-count").textContent = selection.size || "";
+        note.textContent = selection.size ? "" : emptyNote;
         list.replaceChildren();
-        for (const [id, actor] of roles) {
+        for (const [id, person] of selection) {
             const row = document.createElement("div");
             const photo = document.createElement("span");
             photo.className = "portrait";
-            setPortrait(photo, actor);
+            setPortrait(photo, person);
             const name = document.createElement("strong");
-            name.textContent = actor.fullName;
-            const label = document.createElement("label");
-            const input = document.createElement("input");
-            input.placeholder = "Karakter adı";
-            input.maxLength = 100;
-            input.value = actor.characterName || "";
-            input.addEventListener("input", () => (actor.characterName = input.value));
-            label.append(actor.fullName + " için karakter adı", input);
+            name.textContent = person.fullName;
+            row.append(photo, name);
+            if (!directors) {
+                const label = document.createElement("label");
+                const input = document.createElement("input");
+                input.placeholder = "Karakter adı";
+                input.maxLength = 100;
+                input.value = person.characterName || "";
+                input.addEventListener("input", () => (person.characterName = input.value));
+                label.append(person.fullName + " için karakter adı", input);
+                row.append(label);
+            }
             const remove = document.createElement("button");
             remove.type = "button";
             const text = document.createElement("span");
             text.className = "visually-hidden";
-            text.textContent = actor.fullName + " adlı oyuncuyu kadrodan çıkar";
+            text.textContent = person.fullName + " seçimini kaldır";
             remove.append(icon("close"), text);
             remove.addEventListener("click", () => {
-                roles.delete(id);
-                renderRoles();
+                selection.delete(id);
+                renderSelection();
                 choose.focus({ preventScroll: true });
             });
-            row.append(photo, name, label, remove);
+            row.append(remove);
             list.append(row);
         }
     }
 
-    async function loadRoles(movieID) {
+    async function loadSelection(movieID) {
         const request = ++roleRequest;
-        roles = null;
+        selection = null;
         list.replaceChildren();
-        find("#role-count").textContent = "";
+        find(directors ? "#credit-count" : "#role-count").textContent = "";
         choose.disabled = true;
-        note.textContent = "Kadro yükleniyor…";
+        note.textContent = group + " yükleniyor…";
         try {
-            const rows = movieID < 0 ? [] : await actorsService.cast(movieID);
+            const rows = movieID < 0 ? [] : await connections(movieID);
             if (request !== roleRequest) return;
-            roles = new Map(rows.map((row) => [row.actorID, row]));
+            selection = new Map(rows.map((row) => [row[idKey], row]));
             choose.disabled = false;
-            renderRoles();
+            renderSelection();
         } catch {
             if (request === roleRequest)
                 retry(
                     note,
-                    "Kadro yüklenemedi. Mevcut kadro korunacak.",
-                    () => loadRoles(movieID),
+                    group + " yüklenemedi. Mevcut seçimler korunacak.",
+                    () => loadSelection(movieID),
                     "link"
                 );
         }
@@ -286,7 +324,7 @@ function createCastPicker(createActor) {
         function appendPage() {
             const page = matches.slice(next, next + 36);
             more.remove();
-            for (const actor of page) options.append(option(actor));
+            for (const person of page) options.append(option(person));
             if (next) options.children[next].querySelector("input").focus();
             next += page.length;
             if (next < matches.length) options.append(more);
@@ -294,27 +332,27 @@ function createCastPicker(createActor) {
         appendPage();
         if (!matches.length)
             options.textContent = query
-                ? "Eşleşen oyuncu bulunamadı."
-                : "Kayıtlı oyuncu yok. Yeni oyuncu oluşturarak başlayabilirsin.";
+                ? "Bu isimde bir kayıt bulunamadı."
+                : "Henüz kayıt yok. Yeni bir profil oluşturabilirsin.";
         options.scrollTop = 0;
         updateCount();
     }
 
-    function option(actor) {
+    function option(person) {
         const label = document.createElement("label");
         const input = document.createElement("input");
         input.type = "checkbox";
-        input.checked = draft.has(actor.actorID);
+        input.checked = draft.has(person[idKey]);
         input.addEventListener("change", () => {
-            if (input.checked) draft.set(actor.actorID, roles.get(actor.actorID) || actor);
-            else draft.delete(actor.actorID);
+            if (input.checked) draft.set(person[idKey], selection.get(person[idKey]) || person);
+            else draft.delete(person[idKey]);
             updateCount();
         });
         const photo = document.createElement("span");
         photo.className = "portrait";
-        setPortrait(photo, actor);
+        setPortrait(photo, person);
         const name = document.createElement("span");
-        name.textContent = actor.fullName;
+        name.textContent = person.fullName;
         label.append(photo, name, input);
         return label;
     }
@@ -323,12 +361,12 @@ function createCastPicker(createActor) {
         const request = ++pickerRequest;
         search.value = "";
         search.disabled = apply.disabled = true;
-        options.textContent = "Oyuncular yükleniyor…";
+        options.textContent = title + " listesi yükleniyor…";
         try {
-            const result = await actorsService.list();
+            const result = await service.list();
             if (request !== pickerRequest || !dialog.open) return;
             people = result.sort((a, b) => a.fullName.localeCompare(b.fullName, "tr"));
-            const created = people.find((person) => person.actorID === createdID);
+            const created = people.find((person) => person[idKey] === createdID);
             if (created) {
                 draft.set(createdID, created);
                 people.splice(people.indexOf(created), 1);
@@ -340,33 +378,34 @@ function createCastPicker(createActor) {
             else search.focus();
         } catch {
             if (request === pickerRequest)
-                retry(options, "Oyuncular yüklenemedi.", () => load(createdID), "link");
+                retry(options, group + " yüklenemedi.", () => load(createdID), "link");
         }
     }
 
     choose.addEventListener("click", () => {
-        if (!roles) return;
+        if (!selection) return;
         // Vazgeçildiğinde film formundaki seçimler aynen kalır.
-        draft = new Map(roles);
+        draft = new Map(selection);
         dialog.showModal();
         load();
     });
-    find("#create-from-picker").addEventListener("click", createActor);
+    dialog.querySelector(".create-from-picker").addEventListener("click", createPerson);
     search.addEventListener("input", renderOptions);
     apply.addEventListener("click", () => {
-        roles = draft;
+        selection = draft;
         dialog.close();
-        renderRoles();
+        renderSelection();
     });
 
-    function getRoles() {
+    function getSelection() {
         // Yükleme hatası ile bilinçli olarak boşaltılmış bir kadroyu ayır.
-        if (!roles) return undefined;
-        return Array.from(roles.values(), (actor) => ({
-            actorID: actor.actorID,
-            characterName: actor.characterName?.trim() || ""
+        if (!selection) return undefined;
+        if (directors) return [...selection.keys()];
+        return Array.from(selection.values(), (person) => ({
+            actorID: person[idKey],
+            characterName: person.characterName?.trim() || ""
         }));
     }
 
-    return { loadRoles, getRoles, load, isOpen: () => dialog.open };
+    return { loadSelection, getSelection, load, isOpen: () => dialog.open };
 }

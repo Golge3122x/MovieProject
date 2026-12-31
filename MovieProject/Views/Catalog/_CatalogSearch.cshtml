@@ -1,8 +1,8 @@
 <div class="lookup">
     <form role="search" class="search-field" autocomplete="off">
         <svg class="icon" aria-hidden="true"><use href="#search"/></svg>
-        <label id="search-label" class="visually-hidden" for="movie-query">Film, oyuncu veya kategori ara</label>
-        <input id="movie-query" type="search" placeholder="Film, dizi, oyuncu, kategori ara…" maxlength="120" aria-controls="global-results" />
+        <label id="search-label" class="visually-hidden" for="movie-query">Film, dizi, oyuncu, yönetmen veya kategori ara</label>
+        <input id="movie-query" type="search" placeholder="Yapım, kişi veya tür ara…" maxlength="120" aria-controls="global-results" />
         <button class="close-search" type="button" data-close><svg class="icon"><use href="#close"/></svg><span class="visually-hidden">Aramayı kapat</span></button>
     </form>
     <div class="search-results" id="global-results" hidden>
@@ -16,6 +16,11 @@
             <div class="actor-matches" id="actor-matches"></div>
             <button type="button" class="more-matches" hidden>Daha fazla gör<svg class="icon" aria-hidden="true"><use href="#right"/></svg></button>
         </section>
+        <section aria-labelledby="global-director-title">
+            <h3 id="global-director-title">Yönetmenler <span></span></h3>
+            <div class="actor-matches director-matches"></div>
+            <button type="button" class="more-matches" hidden>Daha fazla gör<svg class="icon" aria-hidden="true"><use href="#right"/></svg></button>
+        </section>
         <section aria-labelledby="global-genre-title">
             <h3 id="global-genre-title">Kategoriler <span></span></h3>
             <div class="genre-matches" id="genre-matches"></div>
@@ -23,5 +28,10 @@
         </section>
         <p class="search-empty" hidden></p>
         <span class="match-count" role="status"></span>
+    </div>
+    <div class="search-keys" aria-hidden="true">
+        <span><kbd>↑</kbd><kbd>↓</kbd> Gezin</span>
+        <span><kbd>Enter</kbd> Aç</span>
+        <span><kbd>Esc</kbd> Kapat</span>
     </div>
 </div>

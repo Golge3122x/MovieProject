@@ -43,6 +43,7 @@ export function createComments() {
             "“" + comment.commentTitle + "” başlıklı yorum kalıcı olarak silinecek.",
             async () => {
                 await commentsService.deleteComment(comment.commentID);
+                window.dispatchEvent(new Event("movie-activity-changed"));
                 if (movieID !== id) return;
                 if (editing === comment.commentID) edit();
                 notify("Yorum silindi.");
@@ -126,6 +127,7 @@ export function createComments() {
         setSaving(true);
         try {
             await commentsService.save({ commentID, movieID, commentTitle, comment });
+            if (commentID === -1) window.dispatchEvent(new Event("movie-activity-changed"));
             if (request !== revision) return;
             edit();
             notify(commentID === -1 ? "Yorumun yayımlandı." : "Yorumun güncellendi.");

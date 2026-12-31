@@ -19,7 +19,7 @@
     overflow: hidden;
     box-shadow: 0 0 0 1px #ffffff24;
 }
-#film-player.unplayed video { object-fit: cover; opacity: .62; }
+#film-player.unplayed video { object-fit: cover; object-position: 50% 28%; opacity: .62; }
 #film-player.unplayed .player-screen { background: linear-gradient(125deg,#26272b,#0b0c0e); }
 .player-screen {
     position: relative;

@@ -1,16 +1,12 @@
 import { confirmLogout, openAuth, openProfile, toggleMenu, updateHeader } from "./account.js";
 import {
-    clearMovieFilter,
     filterDialog,
     loadCategories,
     pickCategories,
-    renderCategories,
     resetFilters,
-    showMovies,
-    toggleCategory
+    showMovies
 } from "./catalog/filters.js";
 import { catalog } from "./catalog/movies.js";
-import { activeMovieFilter } from "./catalog/state.js";
 import { find } from "./core/ui.js";
 import { globalSearch, route } from "./navigation.js";
 
@@ -57,19 +53,10 @@ document.addEventListener("click", (event) => {
     if (!event.target.closest("#account-toggle")) toggleMenu(false);
     const button = event.target.closest("button");
     if (!button) return;
-    const { action, auth: mode, id } = button.dataset;
+    const { action, auth: mode } = button.dataset;
     if (button.hasAttribute("data-close")) button.closest("dialog").close();
     if (mode) openAuth(mode);
     switch (action) {
-        case "filter":
-            toggleCategory(Number(id));
-            break;
-        case "clear-movie-filter":
-            clearMovieFilter();
-            break;
-        case "all-categories":
-            resetFilters(activeMovieFilter);
-            break;
         case "all":
             resetFilters();
             break;
@@ -91,15 +78,8 @@ document.addEventListener("click", (event) => {
         case "logout":
             confirmLogout();
             break;
-        case "retry":
-            loadCategories();
-            break;
         case "reload-movies":
             catalog.load();
-            break;
-        case "reset":
-            find("#filter").value = "";
-            renderCategories();
             break;
     }
 });

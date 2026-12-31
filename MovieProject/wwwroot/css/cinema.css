@@ -41,11 +41,11 @@
     @keyframes roll-strip { to { background-position-y: calc(var(--strip) * 3); } }
 }
 /* Vizör çizgileri yalnızca etkin kapak fotoğrafının köşelerinde görünür. */
-.poster::before {
+.movie-card .poster::before {
     content: "";
     position: absolute;
-    z-index: 1;
-    inset: 8px;
+    z-index: 2;
+    inset: 5px;
     border: 2px solid #ffebbf;
     border-radius: 8px;
     mask: conic-gradient(black 0 0) left top, conic-gradient(black 0 0) right top,
@@ -57,11 +57,12 @@
     pointer-events: none;
     transition: transform .22s, opacity .22s;
 }
-.catalog-stage:not(.dim) .movie-card:is(:hover,:focus-visible) .poster::before {
+.catalog-stage:not(.dim) .movie-card a:is(:hover, :focus-visible) .poster::before {
     transform: none;
     opacity: .88;
 }
 .movie-empty { position: relative; isolation: isolate; }
+.movie-empty.load-error :is(.studio, .slate) { display: none; }
 .movie-empty p { text-shadow: 0 1px 4px #050a12, 0 0 14px #050a12; }
 .studio {
     position: absolute;
